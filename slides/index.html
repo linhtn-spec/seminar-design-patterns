@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Từ Code Smell đến Design Pattern trong NestJS — Vương An Khang &amp; Thái Ngọc Linh</title>
+  <style>
+    :root {
+      --paper: #f7f6f2;
+      --surface: #ffffff;
+      --tint: #efece5;
+      --rule: #ddd8ce;
+      --ink: #161615;
+      --body: #474540;
+      --muted: #7a766e;
+
+      --crimson: #c81e45;
+      --forest: #16654e;
+      --ochre: #b45309;
+      --cobalt: #1d4ed8;
+
+      --code-bg: #1a1b1e;
+      --code-hdr: #23252a;
+      --code-txt: #e6e8ec;
+
+      --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Global inline code pill (outside code blocks) */
+    :not(pre) > code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--tint);
+      color: var(--ink);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* Subtle top progress hairline */
+    .progress-track {
+      position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 100;
+      background: var(--rule);
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: var(--crimson);
+      transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Left accent margin for cover/closing slides */
+    .edge-bar {
+      position: absolute; top: 0; bottom: 0; left: 0; width: 12px;
+      background: var(--crimson);
+    }
+
+    /* Deck & Slide transitions */
+    .deck { position: relative; width: 100%; height: 100%; }
+
+    .slide {
+      position: absolute; inset: 0;
+      padding: 38px 64px 62px;
+      display: flex; flex-direction: column;
+      opacity: 0; pointer-events: none;
+      transform: translateX(24px);
+      transition:
+        opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow-y: auto;
+    }
+    .slide.prev { transform: translateX(-24px); }
+    .slide.active {
+      opacity: 1; pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    /* Subtle fragment reveal */
+    .frag {
+      opacity: 0;
+      transform: translateY(10px);
+      transition:
+        opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .frag.visible { opacity: 1; transform: translateY(0); }
+
+    /* Header */
+    .slide-header {
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--rule);
+      flex-shrink: 0;
+    }
+    .header-top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--font-mono); font-size: clamp(13px, 1.05vw, 15px); font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .eyebrow-bar { width: 22px; height: 3px; display: inline-block; }
+    .slide-idx {
+      font-family: var(--font-mono); font-size: clamp(13px, 1.05vw, 15px); font-weight: 600;
+      color: var(--muted);
+    }
+
+    h1 {
+      font-size: clamp(42px, 4.8vw, 64px);
+      font-weight: 800; line-height: 1.08; letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    h2 {
+      font-size: clamp(26px, 2.6vw, 36px);
+      font-weight: 750; line-height: 1.15; letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+    .lead {
+      color: var(--body); font-size: clamp(17.5px, 1.5vw, 21px);
+      line-height: 1.5; margin-top: 16px; max-width: 680px;
+    }
+
+    /* Layouts */
+    .content { flex: 1; display: flex; flex-direction: column; gap: 18px; min-height: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; flex: 1; min-height: 0; }
+    .grid-2-left { display: grid; grid-template-columns: 0.78fr 1.52fr; gap: 26px; flex: 1; min-height: 0; }
+    .grid-2-right { display: grid; grid-template-columns: 1.38fr 0.92fr; gap: 26px; flex: 1; min-height: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; flex: 1; }
+
+    /* Typographic columns with thin dividers */
+    .col-div { padding: 0 28px; border-left: 1px solid var(--rule); }
+    .col-div:first-child { padding-left: 0; border-left: none; }
+    .col-div:last-child { padding-right: 0; }
+
+    /* Callout bar */
+    .callout {
+      background: var(--tint);
+      border-left: 4px solid var(--crimson);
+      border-radius: 0 6px 6px 0;
+      padding: 16px 22px;
+      font-size: clamp(16.5px, 1.35vw, 19.5px); line-height: 1.5; color: var(--ink);
+    }
+    .callout.cobalt { border-left-color: var(--cobalt); }
+    .callout.forest { border-left-color: var(--forest); }
+    .callout.ink    { border-left-color: var(--ink); }
+
+    /* Clean Code Block */
+    .code-box {
+      background: var(--code-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      border-top: 3px solid var(--crimson);
+    }
+    .code-box.cobalt { border-top-color: var(--cobalt); }
+    .code-box.forest { border-top-color: var(--forest); }
+    .code-box.ochre  { border-top-color: var(--ochre); }
+
+    .code-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 16px; background: var(--code-hdr);
+      font-family: var(--font-mono); font-size: clamp(12.5px, 1vw, 14px); color: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .code-tag {
+      font-size: clamp(11.5px, 0.92vw, 13px); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    pre {
+      padding: 15px 18px; overflow: auto; flex: 1;
+      font-family: var(--font-mono);
+      font-size: clamp(14px, 1.24vw, 16.5px);
+      line-height: 1.5; color: var(--code-txt); tab-size: 2;
+    }
+    .code-dense pre {
+      font-size: clamp(13px, 1.12vw, 15px);
+      line-height: 1.44;
+    }
+    .kw  { color: #c4b5fd; font-weight: 600; }
+    .ty  { color: #7dd3fc; }
+    .str { color: #6ee7b7; }
+    .dec { color: #fcd34d; font-weight: 600; }
+    .cm  { color: #8b909a; font-style: italic; }
+    .num { color: #fdba74; }
+    .hl-add {
+      background: rgba(110, 231, 183, 0.12);
+      display: inline-block; width: 100%;
+      border-left: 2px solid #6ee7b7; padding-left: 6px; margin-left: -8px;
+    }
+    .hl-del {
+      background: rgba(248, 113, 113, 0.13);
+      display: inline-block; width: 100%;
+      border-left: 2px solid #f87171; padding-left: 6px; margin-left: -8px;
+    }
+
+    /* Editorial Bullet List */
+    ul.ed-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+    ul.ed-list li {
+      position: relative; padding-left: 24px;
+      font-size: clamp(17px, 1.42vw, 20px); line-height: 1.5; color: var(--body);
+    }
+    ul.ed-list li::before {
+      content: "—"; position: absolute; left: 0; top: 0;
+      color: var(--crimson); font-weight: 700;
+    }
+    ul.ed-list.cobalt li::before { color: var(--cobalt); }
+    ul.ed-list.forest li::before { color: var(--forest); }
+    ul.ed-list.ochre li::before  { color: var(--ochre); }
+    ul.ed-list li strong { color: var(--ink); font-weight: 700; }
+
+    /* Minimal Table */
+    table.ed-table {
+      width: 100%; border-collapse: collapse;
+      font-size: clamp(15.5px, 1.3vw, 18.5px); border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink);
+    }
+    table.ed-table th {
+      text-align: left; padding: 11px 14px;
+      background: var(--tint); color: var(--ink);
+      font-weight: 700; border-bottom: 1px solid var(--rule);
+    }
+    table.ed-table td {
+      padding: 11px 14px; border-bottom: 1px solid var(--rule);
+      color: var(--body); vertical-align: top; line-height: 1.45;
+    }
+    table.ed-table tr:last-child td { border-bottom: none; }
+
+    /* Timeline (Slide 2) */
+    .step-row {
+      display: flex; gap: 14px; padding-bottom: 18px;
+    }
+    .step-bar { width: 4px; border-radius: 2px; flex-shrink: 0; }
+    .step-label {
+      font-family: var(--font-mono); font-size: clamp(14.5px, 1.2vw, 17px); font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .step-desc { font-size: clamp(16px, 1.32vw, 18.5px); color: var(--body); line-height: 1.42; }
+
+    /* Cover & Closing Slide specifics */
+    .cover-wrap {
+      padding-left: 20px; flex: 1; display: flex; flex-direction: column;
+      justify-content: space-between;
+    }
+    .cover-top {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 14px; border-bottom: 1px solid var(--rule);
+      font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.07em;
+    }
+    .cover-mid {
+      display: grid; grid-template-columns: 1.5fr 0.85fr; gap: 48px; align-items: center;
+      padding: 24px 0;
+    }
+    .agenda-list {
+      border-left: 1px solid var(--rule); padding-left: 32px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .agenda-row { display: flex; gap: 14px; align-items: baseline; font-size: clamp(17px, 1.42vw, 20px); }
+    .agenda-row span {
+      font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--crimson);
+    }
+    .cover-foot {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      padding-top: 22px; border-top: 1px solid var(--rule);
+    }
+    .presenter-label {
+      font-family: var(--font-mono); font-size: clamp(12px, 0.98vw, 13.5px); font-weight: 700;
+      letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .presenter-name { font-size: 26px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+    .presenter-meta { font-size: clamp(15.5px, 1.28vw, 18px); color: var(--body); margin-top: 4px; }
+
+    /* Interactive Demo button */
+    .btn-subtle {
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      padding: 6px 12px; border-radius: 6px;
+      border: 1px solid var(--rule); background: var(--surface); color: var(--ink);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-subtle:hover { border-color: var(--ink); background: var(--tint); }
+
+    /* Footer / Controls */
+    .controls {
+      position: fixed; bottom: 12px; left: 64px; right: 64px; z-index: 90;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--rule); padding-top: 9px;
+      background: var(--paper);
+      font-family: var(--font-mono); font-size: 12.5px; color: var(--muted);
+    }
+    .ctrl-group { display: flex; gap: 6px; align-items: center; }
+    .ctrl-btn {
+      background: transparent; border: 1px solid transparent; color: var(--body);
+      padding: 4px 9px; border-radius: 5px; cursor: pointer;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    }
+    .ctrl-btn:hover { background: var(--tint); border-color: var(--rule); }
+
+    /* Speaker Notes Drawer */
+    .notes-drawer {
+      position: fixed; left: 72px; right: 72px; bottom: 58px; z-index: 95;
+      background: #1a1b1e; color: #f3f4f6;
+      border-radius: 8px; padding: 20px 24px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+      transform: translateY(130%); opacity: 0; pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      max-height: 38vh; overflow-y: auto;
+    }
+    .notes-drawer.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .notes-text { font-size: 15px; line-height: 1.65; color: #e5e7eb; white-space: pre-line; }
+    #timer { cursor: pointer; padding: 2px 8px; border-radius: 4px; background: rgba(110, 231, 183, 0.12); }
+    #timer:hover { background: rgba(110, 231, 183, 0.24); }
+
+    /* Overview Grid */
+    .overview-modal {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(247, 246, 242, 0.98);
+      padding: 40px 72px; overflow-y: auto; display: none;
+    }
+    .overview-modal.open { display: block; }
+    .ov-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px; margin-top: 24px;
+    }
+    .ov-item {
+      background: var(--surface); border: 1px solid var(--rule);
+      border-radius: 8px; padding: 16px; cursor: pointer; transition: border-color 0.2s;
+    }
+    .ov-item:hover, .ov-item.current { border-color: var(--crimson); }
+
+    @media (max-width: 1024px) {
+      .slide { padding: 28px 24px 72px; }
+      .grid-2, .grid-2-left, .grid-2-right, .grid-3, .cover-mid { grid-template-columns: 1fr; }
+      .col-div, .agenda-list { border-left: none; padding: 14px 0; border-top: 1px solid var(--rule); }
+      .controls { left: 24px; right: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+
+  <main class="deck" id="deck">
+
+    <!-- ==================== SLIDE 1: COVER + PRESENTER ==================== -->
+    <section class="slide active" data-title="Từ Code Smell đến Design Pattern"
+      data-notes="Chào mọi người, mình là Vương An Khang. Hôm nay rất vui được đại diện nhóm chia sẻ với team một chủ đề nghe thì có vẻ kinh điển nhưng đi làm ngày nào cũng đụng: Design Pattern trong NestJS.
+
+Mình nói trước một chút về cách tiếp cận hôm nay: chúng ta sẽ không ngồi học thuộc 23 pattern từ sách, vì thật ra đọc xong rất nhanh quên mà bê máy móc vào code còn dễ bị over-engineer. Thay vào đó, mình sẽ đi ngược từ một bài toán cực kỳ thực tế là tích hợp nhiều cổng thanh toán — bắt đầu từ đoạn code 'có mùi', xem nó đang làm mình khổ ở chỗ nào, rồi live-refactor từng bước một.
+
+Mọi người cứ thoải mái ngắt lời hỏi giữa chừng nếu có chỗ nào muốn thảo luận nhé. Giờ mình đi thẳng vào bài toán luôn.">
+      <div class="edge-bar"></div>
+      <div class="cover-wrap">
+        <div class="cover-top">
+          <span style="color:var(--crimson); font-weight:700;">TECH SEMINAR · NESTJS &amp; TYPESCRIPT</span>
+          <span style="color:var(--muted);">45 PHÚT · LIVE REFACTOR</span>
+        </div>
+
+        <div class="cover-mid">
+          <div>
+            <h1>Từ Code Smell đến<br/>Design Pattern</h1>
+            <p class="lead">
+              Refactor tầng thanh toán đa cổng <strong>(VNPay · MoMo · Stripe)</strong> áp dụng SOLID, Strategy, Adapter, Factory &amp; NestJS DI.
+            </p>
+          </div>
+          <div class="agenda-list">
+            <div class="presenter-label" style="margin-bottom:2px;">Nội dung chính</div>
+            <div class="agenda-row"><span>01</span> Bài toán &amp; Code Smell</div>
+            <div class="agenda-row"><span>02</span> Refactor 3 lớp Pattern</div>
+            <div class="agenda-row"><span>03</span> Before / After &amp; Live Demo</div>
+            <div class="agenda-row"><span>04</span> Trade-offs &amp; Q&amp;A</div>
+          </div>
+        </div>
+
+        <div class="cover-foot" style="display:grid; grid-template-columns: 1fr 1.25fr 0.95fr; gap:28px; align-items:end;">
+          <div>
+            <div class="presenter-label">Trình bày</div>
+            <div class="presenter-name">Vương An Khang</div>
+            <div class="presenter-meta">Fullstack Developer &nbsp;·&nbsp; 12 / 2026</div>
+          </div>
+          <div style="border-left:1px solid var(--rule); padding-left:28px;">
+            <div class="presenter-label">Thực hiện</div>
+            <div class="presenter-name" style="font-size:23px;">Vương An Khang &nbsp;·&nbsp; Thái Ngọc Linh</div>
+            <div class="presenter-meta">Architecture &amp; Live Demo</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="presenter-label">Demo Repository</div>
+            <div style="font-family:var(--font-mono); font-size:15px; font-weight:700;">01-before &nbsp;→&nbsp; 02-after</div>
+            <div style="font-size:13.5px; color:var(--muted); margin-top:4px;">NestJS 10 · TypeScript · Jest</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: CODE BEFORE ==================== -->
+    <section class="slide" data-title="Bài toán thực tế: Code Before"
+      data-notes="Mọi người nhìn thử đoạn code này nhé. Mình cá là ai làm backend rồi cũng từng gặp, thậm chí từng tự tay viết kiểu này.
+
+Công bằng mà nói, hồi Sprint 1 khi dự án chỉ có mỗi VNPay, viết như vậy hoàn toàn hợp lý — khoảng 35 dòng, chạy ngon, ship kịp deadline. Nhưng vấn đề bắt đầu lộ ra ở Sprint 4 khi khách đòi thêm ví MoMo, rồi Sprint 8 mở rộng thêm Stripe.
+
+Lúc này PaymentService phình lên gần 145 dòng. Mọi người để ý hai chỗ: thứ nhất là new Stripe() với getOrThrow('STRIPE_SECRET_KEY') nằm chết cứng trong constructor; thứ hai là hai khối switch (provider) dài ngoằng ở cả createPayment lẫn handleWebhook, trộn lẫn chuyện kiểm tra đơn hàng với chi tiết kỹ thuật của từng cổng. Khoan hãy nhắc tên pattern gì vội, mình thử khám bệnh xem đoạn code này đang có vấn đề gì trước đã.">
+      <div class="slide-header">
+        <div class="header-top">
+          <span class="eyebrow" style="color:var(--crimson)"><span class="eyebrow-bar" style="background:var(--crimson)"></span>01 · Đặt vấn đề</span>
+          <span class="slide-idx">02 / 12</span>
+        </div>
+        <h2>Bài toán thực tế: Tích hợp đa cổng thanh toán</h2>
+      </div>
+      <div class="grid-2-left">
+        <div class="frag" style="padding-top:6px;">
+          <div class="presenter-label" style="margin-bottom:18px;">Tiến hóa qua các Sprint</div>
+          <div class="step-row">
+            <div class="step-bar" style="background:var(--forest)"></div>
+            <div><div class="step-label" style="color:var(--forest)">Sprint 1</div><div class="step-desc">Chỉ làm VNPay — 35 dòng, gọn và nhanh.</div></div>
+          </div>
+          <div class="step-row">
+            <div class="step-bar" style="background:var(--ochre)"></div>
+            <div><div class="step-label" style="color:var(--ochre)">Sprint 4</div><div class="step-desc">Thêm MoMo — đổi sang <code>switch/case</code>.</div></div>
+          </div>
+          <div class="step-row">
+            <div class="step-bar" style="background:var(--crimson)"></div>
+            <div><div class="step-label" style="color:var(--crimson)">Sprint 8</div><div class="step-desc">Thêm Stripe — <code>new Stripe()</code> thẳng trong service.</div></div>
+          </div>
+          <div class="step-row">
+            <div class="step-bar" style="background:var(--ink)"></div>
+            <div><div class="step-label" style="color:var(--ink)">Ngày mai</div><div class="step-desc">Thêm ZaloPay — phải sửa nhiều chỗ trong file cũ?</div></div>
+          </div>
+        </div>
+
+        <div class="code-box frag">
+          <div class="code-head">
+            <span>src/payment/payment.service.ts &nbsp;(branch: 01-before)</span>
+            <span class="code-tag" style="color:#f87171;">BEFORE · ~145 LOC</span>
+          </div>
+          <pre><span class="dec">@Injectable</span>()
+<span class="kw">export class</span> <span class="ty">PaymentService</span> {
+<span class="hl-del">  <span class="kw">private readonly</span> stripe: <span class="ty">Stripe</span>;</span>
+
+  <span class="kw">constructor</span>(<span class="kw">private</span> config: <span class="ty">ConfigService</span>, <span class="kw">private</span> orderRepo: <span class="ty">OrderRepository</span>) {
+    <span class="kw">this</span>.stripe = <span class="kw">new</span> <span class="ty">Stripe</span>(<span class="kw">this</span>.config.getOrThrow(<span class="str">'STRIPE_SECRET_KEY'</span>));
+  }
+
+  <span class="kw">async</span> createPayment(orderId: <span class="ty">string</span>, provider: <span class="ty">PaymentProvider</span>) {
+    <span class="kw">const</span> order = <span class="kw">await</span> <span class="kw">this</span>.orderRepo.findById(orderId);
+<span class="hl-del">    <span class="kw">switch</span> (provider) {</span>
+      <span class="kw">case</span> <span class="str">'VNPAY'</span>:  <span class="cm">/* query string, amount * 100, HMAC-SHA512 */</span>
+      <span class="kw">case</span> <span class="str">'MOMO'</span>:   <span class="cm">/* rawSign, HMAC-SHA256, fetch() POST      */</span>
+      <span class="kw">case</span> <span class="str">'STRIPE'</span>: <span class="cm">/* this.stripe.checkout.sessions.create()  */</span>
+    }
+  }
+
+  <span class="kw">async</span> handleWebhook(provider: <span class="ty">PaymentProvider</span>, payload: <span class="ty">any</span>) {
+<span class="hl-del">    <span class="kw">switch</span> (provider) {</span>
+      <span class="kw">case</span> <span class="str">'VNPAY'</span>:  <span class="kw">if</span> (payload.vnp_ResponseCode !== <span class="str">'00'</span>) ...
+      <span class="kw">case</span> <span class="str">'MOMO'</span>:   <span class="kw">if</span> (payload.resultCode !== <span class="num">0</span>) ...
+      <span class="kw">case</span> <span class="str">'STRIPE'</span>: <span class="kw">if</span> (payload.type !== <span class="str">'checkout.session.completed'</span>) ...
+    }
+  }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: CODE SMELL & SOLID ==================== -->
+    <section class="slide" data-title="Khám bệnh: Code Smell & SOLID"
+      data-notes="Nhìn kỹ lại đoạn code vừa rồi thì nó đang dính trọn 3 cái mùi kinh điển, tương ứng với 3 chữ cái trong SOLID:
+
+Thứ nhất là SRP — Single Responsibility. File này có quá nhiều lý do để phải mở ra sửa: VNPay đổi cách ký hash cũng sửa nó, Stripe nâng SDK cũng sửa nó, nghiệp vụ đối soát đơn hàng đổi cũng sửa nó.
+
+Thứ hai là OCP — Open/Closed. Cứ thêm một đối tác mới là mình lại phải mổ xẻ các nhánh switch/case đang chạy ổn trên production, kéo theo rủi ro regression test lại toàn bộ.
+
+Và đau nhất khi làm thực tế là chữ D — Dependency Inversion. Nghiệp vụ cốt lõi của mình lại phải hiểu quá sâu về vnp_ResponseCode === '00' hay quy ước nhân 100 của VNPay. Muốn viết một cái Unit Test đơn giản kiểm tra lệch tiền thôi mà cũng phải đi mock cả Stripe SDK lẫn biến môi trường.
+
+Mọi người thử nghĩ xem, nếu ngày mai PM giao thêm ZaloPay vào file này, chỗ nào làm mọi người run tay nhất? [Dừng ~15 giây nghe tương tác] ... Đúng rồi, sửa chung một file đang chạy tiền thật rất dễ dính bug chéo.">
+      <div class="slide-header">
+        <div class="header-top">
+          <span class="eyebrow" style="color:var(--ochre)"><span class="eyebrow-bar" style="background:var(--ochre)"></span>01 · Khám bệnh</span>
+          <span class="slide-idx">03 / 12</span>
+        </div>
+        <h2>3 Code Smell, 3 nguyên lý SOLID đang vỡ</h2>
+      </div>
+      <div class="content">
+        <div class="grid-3">
+          <div class="col-div frag">
+            <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:20px;">
+              <span style="font-family:var(--font-mono); font-size:52px; font-weight:800; color:var(--crimson); line-height:1;">S</span>
+              <div>
+                <div style="font-family:var(--font-mono); font-size:11.5px; font-weight:700; color:var(--crimson);">SRP VỠ</div>
+                <div style="font-size:20px; font-weight:700;">Divergent Change</div>
+              </div>
+            </div>
+            <ul class="ed-list">
+              <li><strong>Quá nhiều trách nhiệm:</strong> Vừa check đơn, vừa ký hash, vừa gọi SDK.</li>
+              <li><strong>Sửa 1 dễ hỏng nhiều:</strong> Đổi logic MoMo có thể ảnh hưởng VNPay.</li>
+            </ul>
+          </div>
+
+          <div class="col-div frag">
+            <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:20px;">
+              <span style="font-family:var(--font-mono); font-size:52px; font-weight:800; color:var(--ochre); line-height:1;">O</span>
+              <div>
+                <div style="font-family:var(--font-mono); font-size:11.5px; font-weight:700; color:var(--ochre);">OCP VỠ</div>
+                <div style="font-size:20px; font-weight:700;">Switch Statements</div>
+              </div>
+            </div>
+            <ul class="ed-list ochre">
+              <li><strong>Mở rộng phải sửa cũ:</strong> Thêm ZaloPay phải sửa nhiều hàm đang chạy ổn.</li>
+              <li><strong>Dễ xung đột:</strong> 2 dev thêm 2 cổng mới sẽ đụng cùng 1 file.</li>
+            </ul>
+          </div>
+
+          <div class="col-div frag">
+            <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:20px;">
+              <span style="font-family:var(--font-mono); font-size:52px; font-weight:800; color:var(--cobalt); line-height:1;">D</span>
+              <div>
+                <div style="font-family:var(--font-mono); font-size:11.5px; font-weight:700; color:var(--cobalt);">DIP VỠ</div>
+                <div style="font-size:20px; font-weight:700;">Tight Coupling</div>
+              </div>
+            </div>
+            <ul class="ed-list cobalt">
+              <li><strong>Lộ chi tiết đối tác:</strong> Service dính chặt <code>vnp_ResponseCode</code>, <code>* 100</code>.</li>
+              <li><strong>Khó viết Unit Test:</strong> Test đối soát tiền phải mock cả Stripe &amp; env.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout frag" style="font-style:italic;">
+          <strong>Câu hỏi nhanh:</strong> Nếu ngày mai PM bảo thêm ZaloPay và viết Unit Test chống lệch tiền (<code>Amount mismatch</code>), bạn ngại sửa chỗ nào nhất?
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: ARCHITECTURE ==================== -->
+    <section class="slide" data-title="Bản đồ Refactor — 3 mảnh ghép"
+      data-notes="Trước khi mở code chi tiết, mình nhìn qua bức tranh tổng thể sau refactor một chút nhé.
+
+Mình chỉ dùng đúng 3 mảnh ghép, mỗi cái giải quyết một nỗi đau vừa kể chứ không ghép thừa:
+- Đầu tiên là Strategy để tách mỗi cổng thanh toán ra thành một class độc lập, dẹp sạch switch/case.
+- Thứ hai là Adapter để chặn toàn bộ dữ liệu dị biệt của VNPay, MoMo, Stripe ở vòng ngoài và dịch về đúng một chuẩn của hệ thống mình.
+- Cuối cùng là Factory kết hợp với Dependency Injection của NestJS để chọn đúng cổng lúc chạy mà không phải gọi new thủ công.
+
+Mọi người chú ý chiều mũi tên: PaymentService chỉ nói chuyện với interface PaymentGatewayStrategy thông qua PaymentGatewayFactory, hoàn toàn không biết bên dưới đang dùng cổng nào. Giờ mình bóc từng lớp một.">
+      <div class="slide-header">
+        <div class="header-top">
+          <span class="eyebrow" style="color:var(--cobalt)"><span class="eyebrow-bar" style="background:var(--cobalt)"></span>02 · Bản đồ Refactor</span>
+          <span class="slide-idx">04 / 12</span>
+        </div>
+        <h2>Kiến trúc mới: 3 mảnh ghép vừa đủ</h2>
+      </div>
+      <div class="content" style="justify-content:space-between;">
+        <div class="frag" style="background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:18px; display:flex; justify-content:center;">
+          <svg viewBox="0 0 1120 280" width="100%" style="max-height:285px;">
+            <defs>
+              <marker id="arrowInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#161615"/>
+              </marker>
+              <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7a766e"/>
+              </marker>
+            </defs>
+
+            <!-- PaymentService -->
+            <rect x="12" y="74" width="210" height="132" rx="6" fill="#ffffff" stroke="#16654e" stroke-width="1.8"/>
+            <text x="28" y="100" fill="#16654e" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">DOMAIN</text>
+            <text x="28" y="128" fill="#161615" font-size="15.5" font-weight="700" font-family="JetBrains Mono, monospace">PaymentService</text>
+            <text x="28" y="156" fill="#474540" font-size="12.5" font-family="Inter, sans-serif">Check đơn &amp; đối soát</text>
+            <text x="28" y="178" fill="#16654e" font-size="12" font-weight="600" font-family="JetBrains Mono, monospace">0 switch · 0 SDK</text>
+
+            <line x1="222" y1="140" x2="282" y2="140" stroke="#161615" stroke-width="1.8" marker-end="url(#arrowInk)"/>
+
+            <!-- Factory -->
+            <rect x="290" y="64" width="244" height="152" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+            <text x="306" y="90" fill="#b45309" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">FACTORY + NESTJS DI</text>
+            <text x="306" y="118" fill="#161615" font-size="14.5" font-weight="700" font-family="JetBrains Mono, monospace">PaymentGatewayFactory</text>
+            <text x="306" y="148" fill="#474540" font-size="12" font-family="JetBrains Mono, monospace">Map&lt;Provider, Strategy&gt;</text>
+            <text x="306" y="174" fill="#b45309" font-size="12.5" font-weight="700" font-family="JetBrains Mono, monospace">getGateway(p) → O(1)</text>
+
+            <line x1="534" y1="140" x2="594" y2="140" stroke="#161615" stroke-width="1.8" marker-end="url(#arrowInk)"/>
+
+            <!-- Interface -->
+            <rect x="602" y="64" width="244" height="152" rx="6" fill="#efece5" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="6 4"/>
+            <text x="618" y="90" fill="#1d4ed8" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">STRATEGY CONTRACT</text>
+            <text x="618" y="118" fill="#161615" font-size="14" font-weight="700" font-family="JetBrains Mono, monospace">PaymentGatewayStrategy</text>
+            <text x="618" y="150" fill="#1d4ed8" font-size="12.5" font-family="JetBrains Mono, monospace">+ createPayment()</text>
+            <text x="618" y="174" fill="#1d4ed8" font-size="12.5" font-family="JetBrains Mono, monospace">+ parseWebhook()</text>
+
+            <!-- Implements arrows -->
+            <path d="M 906 52 L 878 52 L 878 118 L 852 118" fill="none" stroke="#7a766e" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowMuted)"/>
+            <line x1="906" y1="140" x2="852" y2="140" stroke="#7a766e" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowMuted)"/>
+            <path d="M 906 228 L 878 228 L 878 162 L 852 162" fill="none" stroke="#7a766e" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowMuted)"/>
+
+            <!-- Gateways -->
+            <g>
+              <rect x="910" y="16" width="198" height="72" rx="6" fill="#ffffff" stroke="#ddd8ce" stroke-width="1.2"/>
+              <rect x="910" y="16" width="5" height="72" rx="2" fill="#c81e45"/>
+              <text x="928" y="44" fill="#161615" font-size="14.5" font-weight="700" font-family="JetBrains Mono, monospace">VnpayGateway</text>
+              <text x="928" y="67" fill="#7a766e" font-size="11.5" font-family="Inter, sans-serif">Adapter · SHA512 · /100</text>
+            </g>
+            <g>
+              <rect x="910" y="104" width="198" height="72" rx="6" fill="#ffffff" stroke="#ddd8ce" stroke-width="1.2"/>
+              <rect x="910" y="104" width="5" height="72" rx="2" fill="#c81e45"/>
+              <text x="928" y="132" fill="#161615" font-size="14.5" font-weight="700" font-family="JetBrains Mono, monospace">MomoGateway</text>
+              <text x="928" y="155" fill="#7a766e" font-size="11.5" font-family="Inter, sans-serif">Adapter · SHA256 · HTTP</text>
+            </g>
+            <g>
+              <rect x="910" y="192" width="198" height="72" rx="6" fill="#ffffff" stroke="#ddd8ce" stroke-width="1.2"/>
+              <rect x="910" y="192" width="5" height="72" rx="2" fill="#c81e45"/>
+              <text x="928" y="220" fill="#161615" font-size="14.5" font-weight="700" font-family="JetBrains Mono, monospace">StripeGateway</text>
+              <text x="928" y="243" fill="#7a766e" font-size="11.5" font-family="Inter, sans-serif">Adapter · Stripe SDK</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="grid-3" style="flex:0; padding-top:16px; border-top:1px solid var(--rule);">
+          <div class="col-div frag">
+            <div style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--cobalt); margin-bottom:6px;">01 · STRATEGY</div>
+            <div style="font-size:14.5px; color:var(--body); line-height:1.45;">Tách thuật toán từng cổng → xóa sạch <code>switch/case</code>.</div>
+          </div>
+          <div class="col-div frag">
+            <div style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--forest); margin-bottom:6px;">02 · ADAPTER</div>
+            <div style="font-size:14.5px; color:var(--body); line-height:1.45;">Dịch dữ liệu lệch pha của đối tác về chung 1 DTO nội bộ.</div>
+          </div>
+          <div class="col-div frag">
+            <div style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--ochre); margin-bottom:6px;">03 · FACTORY + DI</div>
+            <div style="font-size:14.5px; color:var(--body); line-height:1.45;">Tra cứu động bằng Injection Token, không dùng <code>new</code>.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: STEP 1 - STRATEGY ==================== -->
+    <section class="slide" data-title="Bước 1 — Strategy Pattern"
+      data-notes="Bước đầu tiên là dựng lên một bản hợp đồng chung — PaymentGatewayStrategy.
+
+Mọi người nhớ câu kinh điển trong Head First Design Patterns: 'Encapsulate what varies' — cái gì hay thay đổi thì đóng gói nó lại. Trong bài toán này, quy trình check đơn hàng và cập nhật trạng thái khá ổn định, còn cách tích hợp từng cổng thanh toán thì thay đổi liên tục.
+
+Có một chi tiết nhỏ nhưng rất hữu dụng ở dòng readonly provider: mình để mỗi Gateway tự khai báo nó phục vụ cổng nào, lát nữa sang bước Factory mọi người sẽ thấy nhờ dòng này mà mình xóa luôn được cả switch/case trong Factory.">
+      <div class="slide-header">
+        <div class="header-top">
+          <span class="eyebrow" style="color:var(--cobalt)"><span class="eyebrow-bar" style="background:var(--cobalt)"></span>02 · Bước 1 — Strategy</span>
+          <span class="slide-idx">05 / 12</span>
+        </div>
+        <h2>Đóng gói phần hay thay đổi vào chung một Contract</h2>
+      </div>
+      <div class="grid-2-right">
+        <div class="code-box cobalt frag">
+          <div class="code-head">
+            <span>contracts/payment-gateway.interface.ts</span>
+            <span class="code-tag" style="color:#7dd3fc;">CONTRACT</span>
+          </div>
+          <pre><span class="kw">export enum</span> <span class="ty">PaymentProvider</span> {
+  VNPAY = <span class="str">'VNPAY'</span>,
+  MOMO = <span class="str">'MOMO'</span>,
+  STRIPE = <span class="str">'STRIPE'</span>,
+}
+
+<span class="hl-add"><span class="kw">export interface</span> <span class="ty">PaymentGatewayStrategy</span> {</span>
+  <span class="kw">readonly</span> provider: <span class="ty">PaymentProvider</span>;
+
+  createPayment(input: <span class="ty">CreatePaymentInput</span>): <span class="ty">Promise</span>&lt;<span class="ty">CreatePaymentResult</span>&gt;;
+  parseWebhook(rawPayload: <span class="ty">Record</span>&lt;<span class="ty">string</span>, <span class="ty">any</span>&gt;): <span class="ty">NormalizedWebhookResult</span>;
+}
+
+<span class="cm">// Injection Token dùng cho NestJS DI</span>
+<span class="kw">export const</span> PAYMENT_GATEWAYS = Symbol(<span class="str">'PAYMENT_GATEWAYS'</span>);</pre>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:26px; justify-content:center;">
+          <div class="callout cobalt frag">
+            <div style="font-size:20px; font-weight:800; font-style:italic; margin-bottom:4px;">“Encapsulate what varies.”</div>
+            <div style="font-size:12.5px; color:var(--muted);">— Head First Design Patterns</div>
+          </div>
+          <ul class="ed-list cobalt frag">
+            <li><strong>Tách rõ ranh giới:</strong> Nghiệp vụ ổn định ở lại Service; cổng thanh toán tách ra ngoài.</li>
+            <li><strong>Cô lập rủi ro:</strong> Sửa logic MoMo không thể ảnh hưởng file VNPay.</li>
+            <li><strong>Tự khai báo danh tính:</strong> Thuộc tính <code>provider</code> giúp Factory tự đăng ký không cần <code>if/else</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: STEP 2 - ADAPTER ==================== -->
+    <section class="slide" data-title="Bước 2 — Adapter Pattern"
+      data-notes="Chỗ này mình muốn dừng lại kỹ hơn một chút vì đi làm mọi người rất hay nhầm giữa Strategy và Adapter.
+
+Nhìn bảng bên trái là thấy ngay độ 'mỗi ông một phách' của đối tác: VNPay báo thành công bằng chuỗi '00' và bắt nhân số tiền lên 100; MoMo lại dùng số 0; còn Stripe thì nhét thông tin sâu bên trong event.data.object. Nếu cứ để PaymentService đọc thẳng các trường này thì nghiệp vụ của mình bị phụ thuộc chặt vào đối tác.
+
+Cách nhớ dễ nhất để phân biệt hai pattern này: Strategy trả lời câu hỏi 'chọn hành vi nào để chạy', còn Adapter trả lời 'dịch giao diện lệch pha về ngôn ngữ của mình'. Trong NestJS thực tế, mình gộp luôn hai vai này vào chung một class Gateway như VnpayGateway bên phải — vừa đủ sạch mà không phải đẻ thêm một tầng class bọc dư thừa.
+
+Lưu ý thực tế khi lên production: bản demo này giản lược bước verify chữ ký webhook để tập trung vào Pattern; ngoài đời thật bước kiểm tra HMAC (VNPay/MoMo) hoặc stripe-signature từ rawBody và headers sẽ nằm ngay đầu hàm parseWebhook hoặc tách thành Webhook Guard trước khi tin vào payload.">
+      <div class="slide-header">
+        <div class="header-top">
+          <span class="eyebrow" style="color:var(--forest)"><span class="eyebrow-bar" style="background:var(--forest)"></span>02 · Bước 2 — Adapter</span>
+          <span class="slide-idx">06 / 12</span>
+        </div>
+        <h2>Chuẩn hóa dữ liệu webhook lệch pha</h2>
+      </div>
+      <div class="grid-2-right">
+        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:18px;">
+          <div class="frag">
+            <div class="presenter-label" style="margin-bottom:10px;">3 đối tác · 3 ngôn ngữ khác nhau</div>
+            <table class="ed-table">
+              <thead>
+                <tr><th>Trường</th><th>VNPay</th><th>MoMo</th><th>Stripe</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>OK</strong></td><td><code>'00'</code></td><td><code>resultCode === 0</code></td><td><code>session.completed</code></td></tr>
+                <tr><td><strong>Mã đơn</strong></td><td><code>vnp_TxnRef</code></td><td><code>orderId</code></td><td><code>metadata.orderId</code></td></tr>
+                <tr><td><strong>Số tiền</strong></td><td><code>vnp_Amount / 100</code></td><td><code>amount</code></td><td><code>amount_total</code></td></tr>
+                <tr><td><strong>Mã GD</strong></td><td><code>vnp_TransactionNo</code></td><td><code>transId</code></td><td><code>payment_intent</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout forest frag">
+            <div class="presenter-label" style="color:var(--forest); margin-bottom:8px;">Phân biệt nhanh: Strategy vs. Adapter</div>
+            <ul class="ed-list forest" style="gap:8px;">
+              <li style="font-size:clamp(16px, 1.3vw, 18px);"><strong>Strategy:</strong> Chọn thuật toán nào để thực thi lúc runtime.</li>
+              <li style="font-size:clamp(16px, 1.3vw, 18px);"><strong>Adapter:</strong> Dịch dữ liệu lệch pha của bên thứ 3 về DTO nội bộ.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="code-box forest frag">
+          <div class="code-head">
+            <span>gateways/vnpay.gateway.ts</span>
+            <span class="code-tag" style="color:#6ee7b7;">ADAPTER</span>
+          </div>
+          <pre><span class="cm">// DTO chuẩn hóa duy nhất cho toàn hệ thống</span>
+<span class="kw">export interface</span> <span class="ty">NormalizedWebhookResult</span> {
+  isSuccess: <span class="ty">boolean</span>;
+  orderId: <span class="ty">string</span>;
+  amount: <span class="ty">number</span>;
+  transactionId: <span class="ty">string</span>;
+}
+
+<span class="cm">// Trong VnpayGateway:</span>
+parseWebhook(raw: <span class="ty">Record</span>&lt;<span class="ty">string</span>, <span class="ty">any</span>&gt;): <span class="ty">NormalizedWebhookResult</span> {
+<span class="hl-add">  <span class="kw">return</span> {</span>
+    isSuccess: raw.vnp_ResponseCode === <span class="str">'00'</span>,
+    orderId: String(raw.vnp_TxnRef),
+    amount: Number(raw.vnp_Amount) / <span class="num">100</span>, <span class="cm">// Chặn quy ước *100 tại đây</span>
+    transactionId: String(raw.vnp_TransactionNo),
+  };
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: STEP 3 - FACTORY + DI ==================== -->
+    <section class="slide" data-title="Bước 3 — Factory + NestJS DI"
+      data-notes="Đây là phần thể hiện rõ nhất giá trị của NestJS Dependency Injection, thay vì chỉ dùng @Injectable() mặc định.
+
+Nhiều bạn khi mới viết Factory hay rơi vào cái bẫy là chuyển switch/case từ Service sang Factory rồi gọi new VnpayGateway(this.config) ở trong đó. Làm vậy thì Factory lại phải nhận hộ hàng tá dependency như ConfigService, HttpService, Logger, mà thêm cổng mới vẫn phải sửa Factory.
+
+Ở đây mình đăng ký một Custom Provider với Symbol('PAYMENT_GATEWAYS') ngay trong PaymentModule. NestJS sẽ tự khởi tạo từng Gateway với đầy đủ dependency riêng của nó, gom thành một mảng rồi đẩy vào PaymentGatewayFactory. Factory đưa vào Map để tra cứu O(1), đồng thời check trùng provider ngay lúc boot app để fail-fast nếu lỡ khai báo nhầm — sạch bóng switch/case lẫn new.">
+      <div class="slide-header">
+        <div class="header-top">
+          <span class="eyebrow" style="color:var(--ochre)"><span class="eyebrow-bar" style="background:var(--ochre)"></span>02 · Bước 3 — Factory + NestJS DI</span>
+          <span class="slide-idx">07 / 12</span>
+        </div>
+        <h2>Lắp ráp động bằng Custom Provider, loại bỏ từ khóa <code>new</code></h2>
+      </div>
+      <div class="content">
+        <div class="grid-2">
+          <div class="code-box ochre frag">
+            <div class="code-head">
+              <span>payment-gateway.factory.ts</span>
+              <span class="code-tag" style="color:#fcd34d;">O(1) MAP</span>
+            </div>
+            <pre><span class="dec">@Injectable</span>()
+<span class="kw">export class</span> <span class="ty">PaymentGatewayFactory</span> {
+  <span class="kw">private readonly</span> registry = <span class="kw">new</span> <span class="ty">Map</span>&lt;
+    <span class="ty">PaymentProvider</span>, <span class="ty">PaymentGatewayStrategy</span>
+  &gt;();
+
+  <span class="kw">constructor</span>(
+<span class="hl-add">    <span class="dec">@Inject</span>(PAYMENT_GATEWAYS) gateways: <span class="ty">PaymentGatewayStrategy</span>[],</span>
+  ) {
+    <span class="kw">for</span> (<span class="kw">const</span> gw <span class="kw">of</span> gateways) {
+      <span class="kw">if</span> (<span class="kw">this</span>.registry.has(gw.provider)) <span class="kw">throw new</span> <span class="ty">Error</span>(<span class="str">'Duplicate provider'</span>);
+      <span class="kw">this</span>.registry.set(gw.provider, gw);
+    }
+  }
+
+  getGateway(provider: <span class="ty">PaymentProvider</span>) {
+    <span class="kw">const</span> gw = <span class="kw">this</span>.registry.get(provider);
+    <span class="kw">if</span> (!gw) <span class="kw">throw new</span> <span class="ty">BadRequestException</span>(<span class="str">`Unsupported: ${provider}`</span>);
+    <span class="kw">return</span> gw;
+  }
+}</pre>
+          </div>
+
+          <div class="code-box frag">
+            <div class="code-head">
+              <span>payment.module.ts</span>
+              <span class="code-tag" style="color:#f87171;">NESTJS DI</span>
+            </div>
+            <pre><span class="kw">const</span> GATEWAY_PROVIDERS = [
+  <span class="ty">VnpayGateway</span>,
+  <span class="ty">MomoGateway</span>,
+  <span class="ty">StripeGateway</span>,
+];
+
+<span class="dec">@Module</span>({
+  providers: [
+    ...GATEWAY_PROVIDERS,
+<span class="hl-add">    {</span>
+<span class="hl-add">      provide: PAYMENT_GATEWAYS,</span>
+<span class="hl-add">      useFactory: (...gws: <span class="ty">PaymentGatewayStrategy</span>[]) =&gt; gws,</span>
+<span class="hl-add">      inject: GATEWAY_PROVIDERS,</span>
+<span class="hl-add">    },</span>
+    <span class="ty">PaymentGatewayFactory</span>,
+    <span class="ty">PaymentService</span>,
+  ],
+})
+<span class="kw">export class</span> <span class="ty">PaymentModule</span> {}</pre>
+          </div>
+        </div>
+
+        <div class="callout ink frag" style="display:grid; grid-template-columns:1fr 1fr; gap:24px; padding:14px 20px; font-size:14px;">
+          <div><strong style="color:var(--crimson)">Tránh:</strong> <code>switch + new VnpayGateway(config)</code> trong Factory</div>
+          <div style="border-left:1px solid var(--rule); padding-left:24px;"><strong style="color:var(--forest)">Nên:</strong> Dùng Injection Token → từng Gateway tự inject dependency riêng</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: BEFORE VS AFTER ==================== -->
+    <section class="slide" data-title="So sánh Before vs. After"
+      data-notes="Đặt hai bản cạnh nhau mọi người sẽ thấy sự khác biệt rất rõ.
+
+Bây giờ thử đọc hàm handleWebhook bên phải giống như đọc một đoạn mô tả nghiệp vụ:
+Một — lấy đúng gateway và chuẩn hóa webhook.
+Hai — giao dịch không thành công thì dừng.
+Ba — tìm đơn hàng: không thấy thì báo NotFound, đã PAID rồi thì bỏ qua để đảm bảo Idempotency khi đối tác retry webhook, cuối cùng đối soát số tiền khớp thì mới đánh dấu đã thanh toán.
+
+Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn là logic chống gian lận số tiền và chống trùng webhook giờ chỉ nằm duy nhất một chỗ, áp dụng đồng nhất cho mọi cổng hiện tại lẫn tương lai.">
+      <div class="slide-header">
+        <div class="header-top">
+          <span class="eyebrow" style="color:var(--forest)"><span class="eyebrow-bar" style="background:var(--forest)"></span>03 · So sánh trực diện</span>
+          <span class="slide-idx">08 / 12</span>
+        </div>
+        <h2><code>PaymentService</code>: Trước và sau khi refactor</h2>
+      </div>
+      <div class="grid-2">
+        <div class="code-box frag">
+          <div class="code-head">
+            <span>BEFORE · payment.service.ts</span>
+            <span class="code-tag" style="color:#f87171;">~145 LOC</span>
+          </div>
+          <pre><span class="dec">@Injectable</span>()
+<span class="kw">export class</span> <span class="ty">PaymentService</span> {
+  <span class="kw">private readonly</span> stripe: <span class="ty">Stripe</span>;
+
+  <span class="kw">constructor</span>(<span class="kw">private</span> config: <span class="ty">ConfigService</span>, ...) {
+    <span class="kw">this</span>.stripe = <span class="kw">new</span> <span class="ty">Stripe</span>(...);
+  }
+
+  <span class="kw">async</span> createPayment(orderId, provider) {
+<span class="hl-del">    <span class="cm">// switch(provider): VNPay / MoMo / Stripe</span></span>
+    <span class="cm">// Trộn lẫn ký hash, gọi HTTP, gọi SDK...</span>
+  }
+
+  <span class="kw">async</span> handleWebhook(provider, payload) {
+<span class="hl-del">    <span class="cm">// switch(provider) LẦN 2:</span></span>
+    <span class="cm">// Lặp lại logic findById, check số tiền,</span>
+    <span class="cm">// và markAsPaid ở cả 3 nhánh!</span>
+  }
+}</pre>
+        </div>
+
+        <div class="code-box forest code-dense frag">
+          <div class="code-head">
+            <span>AFTER · payment.service.ts</span>
+            <span class="code-tag" style="color:#6ee7b7;">~40 LOC · CLEAN</span>
+          </div>
+          <pre><span class="dec">@Injectable</span>()
+<span class="kw">export class</span> <span class="ty">PaymentService</span> {
+  <span class="kw">constructor</span>(
+    <span class="kw">private readonly</span> gatewayFactory: <span class="ty">PaymentGatewayFactory</span>,
+    <span class="kw">private readonly</span> orderRepo: <span class="ty">OrderRepository</span>,
+  ) {}
+
+  <span class="kw">async</span> createPayment(orderId: <span class="ty">string</span>, provider: <span class="ty">PaymentProvider</span>) {
+    <span class="kw">const</span> order = <span class="kw">await</span> <span class="kw">this</span>.orderRepo.findById(orderId);
+    <span class="kw">if</span> (!order || order.status !== <span class="str">'PENDING'</span>) <span class="kw">throw new</span> <span class="ty">BadRequestException</span>();
+<span class="hl-add">    <span class="kw">const</span> gateway = <span class="kw">this</span>.gatewayFactory.getGateway(provider);</span>
+<span class="hl-add">    <span class="kw">return</span> gateway.createPayment({ orderId: order.id, amount: order.amount });</span>
+  }
+
+  <span class="kw">async</span> handleWebhook(provider: <span class="ty">PaymentProvider</span>, raw: <span class="ty">Record</span>&lt;<span class="ty">string</span>, <span class="ty">any</span>&gt;) {
+<span class="hl-add">    <span class="kw">const</span> result = <span class="kw">this</span>.gatewayFactory.getGateway(provider).parseWebhook(raw);</span>
+    <span class="kw">if</span> (!result.isSuccess) <span class="kw">return</span> { ok: <span class="kw">false</span> };
+
+    <span class="kw">const</span> order = <span class="kw">await</span> <span class="kw">this</span>.orderRepo.findById(result.orderId);
+    <span class="kw">if</span> (!order) <span class="kw">throw new</span> <span class="ty">NotFoundException</span>(<span class="str">'Order not found'</span>);
+    <span class="kw">if</span> (order.status === <span class="str">'PAID'</span>) <span class="kw">return</span> { ok: <span class="kw">true</span> }; <span class="cm">// Idempotent</span>
+    <span class="kw">if</span> (order.amount !== result.amount) <span class="kw">throw new</span> <span class="ty">BadRequestException</span>(<span class="str">'Amount mismatch'</span>);
+    <span class="kw">await</span> <span class="kw">this</span>.orderRepo.markAsPaid(order.id, result.transactionId);
+    <span class="kw">return</span> { ok: <span class="kw">true</span> };
+  }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: LIVE DEMO ==================== -->
+    <section class="slide" data-title="Live Demo: Mở rộng OCP & Unit Test"
+      data-notes="Nói lý thuyết xong rồi, giờ mình chuyển sang VS Code chạy trực tiếp trên repo cho mọi người thấy nhé.
+
+[Thao tác Demo 1] Mình đang ở branch 02-after. Giả sử PM vừa yêu cầu thêm ZaloPay. Mình làm đúng 3 bước nhỏ: thêm enum ZALOPAY vào PaymentProvider, copy file demo-snippets/zalopay.gateway.ts vào src/payment/gateways/, và đăng ký ZaloPayGateway trong payment.module.ts. Mọi người xem git diff — PaymentService và PaymentGatewayFactory giữ nguyên 0 dòng thay đổi. Nếu ai thắc mắc sao vẫn sửa module và enum thì đây là điểm khai báo cấu hình (Composition Root), còn phần nghiệp vụ lõi và cơ chế điều phối hoàn toàn đóng với sự sửa đổi — đúng tinh thần Open/Closed thực tế.
+
+[Thao tác Demo 2] Tiếp theo mình chạy npm test. Nhờ đã đảo chiều phụ thuộc, mình chỉ cần nhét một fakeGateway vào PaymentGatewayFactory là test được ngay các case gian lận số tiền, thiếu đơn hàng hay webhook retry — không cần file .env, không gọi mạng, không mock Stripe SDK, chạy xong trong vài mili-giây.">
+      <div class="slide-header">
+        <div class="header-top">
+          <span class="eyebrow" style="color:var(--crimson)"><span class="eyebrow-bar" style="background:var(--crimson)"></span>03 · Live Demo</span>
+          <span class="slide-idx">09 / 12</span>
+        </div>
+        <h2>Kiểm chứng thực tế: Mở rộng OCP &amp; Unit Test</h2>
+      </div>
+      <div class="grid-2">
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="frag" style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="presenter-label" style="color:var(--cobalt); margin:0;">Demo 1 · Thêm ZaloPay (3 bước)</span>
+            <button class="btn-subtle" id="diffToggle" onclick="toggleDiff()">Xem payment.module.ts</button>
+          </div>
+          <ul class="ed-list cobalt frag" style="gap:9px;">
+            <li><strong>Bước 1:</strong> Thêm <code>ZALOPAY</code> vào enum <code>PaymentProvider</code>.</li>
+            <li><strong>Bước 2:</strong> Copy file <code>gateways/zalopay.gateway.ts</code>.</li>
+            <li><strong>Bước 3:</strong> Đăng ký <code>ZaloPayGateway</code> vào <code>GATEWAY_PROVIDERS</code>.</li>
+          </ul>
+          <div class="code-box forest frag" style="flex:1;">
+            <div class="code-head">
+              <span id="diffLabel">terminal · git diff --stat</span>
+              <span class="code-tag" style="color:#6ee7b7;">OCP PASSED</span>
+            </div>
+            <pre id="diffBody">$ git diff --stat
+ contracts/payment-gateway.interface.ts |  1 +
+ gateways/zalopay.gateway.ts            | 42 ++++++++
+ payment.module.ts                      |  2 +
+-------------------------------------------------
+<span class="hl-add"> PaymentService        -&gt;  0 lines changed</span>
+<span class="hl-add"> PaymentGatewayFactory -&gt;  0 lines changed</span></pre>
+          </div>
+        </div>
+
+        <div class="code-box forest frag">
+          <div class="code-head">
+            <span>src/payment/payment.service.spec.ts</span>
+            <span class="code-tag" style="color:#6ee7b7;">DEMO 2 · JEST (&lt;5ms)</span>
+          </div>
+          <pre>it(<span class="str">'throws on webhook amount mismatch'</span>, <span class="kw">async</span> () =&gt; {
+  <span class="kw">const</span> fakeGateway: <span class="ty">PaymentGatewayStrategy</span> = {
+    provider: <span class="ty">PaymentProvider</span>.VNPAY,
+    createPayment: jest.fn(),
+    parseWebhook: jest.fn().mockReturnValue({
+      isSuccess: <span class="kw">true</span>,
+      orderId: <span class="str">'order-1'</span>,
+      amount: <span class="num">50_000</span>, <span class="cm">// Đơn gốc 100_000đ</span>
+      transactionId: <span class="str">'tx-fraud'</span>,
+    }),
+  };
+
+  <span class="kw">const</span> factory = <span class="kw">new</span> <span class="ty">PaymentGatewayFactory</span>([fakeGateway]);
+  <span class="kw">const</span> service = <span class="kw">new</span> <span class="ty">PaymentService</span>(factory, orderRepo);
+
+<span class="hl-add">  <span class="kw">await</span> expect(</span>
+<span class="hl-add">    service.handleWebhook(<span class="ty">PaymentProvider</span>.VNPAY, {}),</span>
+<span class="hl-add">  ).rejects.toThrow(<span class="str">'Amount mismatch'</span>);</span>
+});</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: TS VS HEAD FIRST ==================== -->
+    <section class="slide" data-title="TypeScript vs. Head First (Java)"
+      data-notes="Một lưu ý nhỏ cho anh em nào đọc sách Head First Design Patterns hay Refactoring.guru: đa số ví dụ kinh điển được viết cho Java từ nhiều năm trước, nên khi mang sang TypeScript và NestJS mình cần giữ cái 'ý đồ', đừng chép nguyên si sơ đồ class.
+
+Ví dụ dễ thấy nhất: nếu bạn chỉ có 3 kiểu format ngày tháng hoặc tính giảm giá ngắn 2–3 dòng, đừng đẻ ra 3 class + 1 Factory + 1 Interface. Trong TypeScript, chỉ cần một object Record<Type, Function> đã là Strategy Pattern rồi, gọn hơn rất nhiều.">
+      <div class="slide-header">
+        <div class="header-top">
+          <span class="eyebrow" style="color:var(--cobalt)"><span class="eyebrow-bar" style="background:var(--cobalt)"></span>04 · Thực chiến TypeScript</span>
+          <span class="slide-idx">10 / 12</span>
+        </div>
+        <h2>TypeScript &amp; NestJS khác sách Head First (Java) thế nào?</h2>
+      </div>
+      <div class="content" style="justify-content:center;">
+        <table class="ed-table frag" style="font-size:clamp(16.5px, 1.35vw, 19px);">
+          <thead>
+            <tr>
+              <th style="width:20%;">Khía cạnh</th>
+              <th style="width:39%;">Head First (Java cổ điển)</th>
+              <th style="width:41%;">Thực chiến TypeScript &amp; NestJS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--cobalt)">Type System</strong></td>
+              <td>Cây Abstract Class + Interface dài dòng.</td>
+              <td><strong>1 <code>interface</code> nhẹ</strong> — compile xong biến mất.</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--cobalt)">Factory Wiring</strong></td>
+              <td>Tự viết Factory + gọi <code>new</code> thủ công.</td>
+              <td><strong>NestJS DI Container</strong> + <code>Symbol</code> Token.</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--cobalt)">Strategy nhỏ</strong></td>
+              <td>Vẫn phải tách thành class riêng.</td>
+              <td>Chỉ cần object map <strong><code>Record&lt;Key, Fn&gt;</code></strong>.</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--cobalt)">Adapter</strong></td>
+              <td>Hay tách riêng 2 tầng class bọc nhau.</td>
+              <td><strong>Gộp gọn</strong> vào 1 class Gateway thực dụng.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11: TRADE-OFFS ==================== -->
+    <section class="slide" data-title="Trade-offs: Khi nào KHÔNG nên dùng?"
+      data-notes="Trước khi kết thúc, mình muốn dành một slide để nói thật về mặt trái — vì không có giải pháp kiến trúc nào miễn phí cả.
+
+Sau khi refactor, số lượng file tăng lên gấp 3–4 lần. Với bạn mới vào dự án, bấm Cmd+Click vào gateway.createPayment() nó sẽ nhảy tới file interface thay vì nhảy thẳng vào đoạn code đang chạy.
+
+Vậy nên quy tắc thực dụng mình hay áp dụng là 'Rule of Three': nếu sản phẩm của bạn chỉ gắn chết với đúng một cổng thanh toán và không có kế hoạch mở rộng, hãy cứ viết đơn giản nhất có thể. Chỉ rút Design Pattern ra dùng khi nỗi đau thực sự xuất hiện. Nhớ một câu thôi: code dễ đọc, dễ sửa và dễ xóa luôn đáng giá hơn code cố nhét nhiều pattern.">
+      <div class="slide-header">
+        <div class="header-top">
+          <span class="eyebrow" style="color:var(--crimson)"><span class="eyebrow-bar" style="background:var(--crimson)"></span>04 · Trade-offs</span>
+          <span class="slide-idx">11 / 12</span>
+        </div>
+        <h2>Khi nào KHÔNG nên dùng Design Pattern?</h2>
+      </div>
+      <div class="content" style="justify-content:space-between;">
+        <div class="grid-2" style="flex:1; align-items:start; padding-top:8px;">
+          <div class="frag" style="padding-right:24px;">
+            <div class="presenter-label" style="color:var(--crimson); margin-bottom:18px;">Cái giá phải trả</div>
+            <ul class="ed-list">
+              <li><strong>Số file tăng 3–4 lần:</strong> Từ 1 service thành 6–7 file rải rác.</li>
+              <li><strong>Khó trace cho người mới:</strong> <code>Cmd+Click</code> chỉ nhảy tới interface.</li>
+              <li><strong>Abstraction sai sớm:</strong> Đoán trước yêu cầu còn khó sửa hơn code gốc.</li>
+            </ul>
+          </div>
+          <div class="frag" style="border-left:1px solid var(--rule); padding-left:32px;">
+            <div class="presenter-label" style="color:var(--forest); margin-bottom:18px;">Quy tắc thực dụng</div>
+            <ul class="ed-list forest">
+              <li><strong>Rule of Three:</strong> Chỉ tách khi có ≥ 2–3 biến thể thực sự.</li>
+              <li><strong>1 cổng cố định → Giữ đơn giản:</strong> Dự án chỉ dùng duy nhất Stripe thì viết thẳng.</li>
+              <li><strong>Refactor theo nỗi đau thật:</strong> Thấy Code Smell rõ ràng rồi hãy tách.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout ink frag" style="font-size:17px; font-weight:700;">
+          “Code dễ đọc và dễ xóa quan trọng hơn nhiều so với code áp dụng thật nhiều Design Pattern.”
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12: THANK YOU & Q&A ==================== -->
+    <section class="slide" data-title="Cảm ơn & Q&A"
+      data-notes="Đó là toàn bộ hành trình từ một hàm switch/case rối rắm sang một thiết kế gọn gàng, dễ mở rộng và dễ viết test hơn trong NestJS.
+
+Cảm ơn mọi người đã dành thời gian lắng nghe và tương tác cùng mình hôm nay. Toàn bộ source code gồm 2 branch 01-before, 02-after cùng bộ slide mình sẽ gửi lại ngay trên kênh chung của team để mọi người kéo về chạy thử.
+
+Giờ đến phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái nhé, hoặc nếu trong dự án mình đang làm có đoạn code nào đang 'có mùi' tương tự thì lôi ra bàn cùng nhau luôn!">
+      <div class="edge-bar"></div>
+      <div class="cover-wrap">
+        <div class="cover-top">
+          <span style="color:var(--muted);">12 / 12 &nbsp;·&nbsp; KẾT THÚC</span>
+          <span style="color:var(--muted);">DESIGN PATTERNS IN NESTJS</span>
+        </div>
+
+        <div style="padding: 20px 0;">
+          <h1 style="margin-bottom:32px;">Cảm ơn mọi người<br/>đã lắng nghe.</h1>
+          <div style="display:flex; align-items:flex-start; gap:24px; flex-wrap:wrap;">
+            <div style="background:var(--crimson); color:#fff; font-family:var(--font-mono); font-size:17px; font-weight:700; padding:10px 26px; border-radius:4px; letter-spacing:0.06em;">
+              Q &amp; A
+            </div>
+            <p style="font-size:18px; color:var(--body); line-height:1.5; max-width:660px;">
+              Mọi người có câu hỏi nào về cách triển khai NestJS DI,<br/>
+              hoặc có đoạn code nào trong dự án muốn cùng thảo luận refactor không?
+            </p>
+          </div>
+        </div>
+
+        <div class="cover-foot">
+          <div>
+            <div class="presenter-name" style="font-size:21px;">Trình bày: Vương An Khang</div>
+            <div class="presenter-meta">Thực hiện: Vương An Khang · Thái Ngọc Linh &nbsp;·&nbsp; 12 / 2026</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-family:var(--font-mono); font-size:13.5px; font-weight:700; color:var(--ink);">Source code &amp; Slides: branch 01-before / 02-after</div>
+            <div style="font-size:13px; color:var(--muted); margin-top:4px;">Tham khảo: refactoring.guru · Head First Design Patterns</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Speaker Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-family:var(--font-mono); font-size:11px;">
+      <span style="color:#93c5fd; font-weight:700; letter-spacing:0.06em;">SPEAKER SCRIPT · NHẤN [S] ĐỂ ẨN/HIỆN</span>
+      <span id="timer" title="Click để reset đồng hồ về 00:00" onclick="resetTimer()" style="color:#6ee7b7; font-weight:700;">00:00</span>
+    </div>
+    <div class="notes-text" id="notesText"></div>
+  </aside>
+
+  <!-- Overview Modal -->
+  <div class="overview-modal" id="overviewModal">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--rule); padding-bottom:16px;">
+      <h2 style="font-size:22px;">Tổng quan 12 Slides</h2>
+      <button class="btn-subtle" onclick="toggleOverview()">Đóng (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <!-- Minimal Bottom Bar -->
+  <footer class="controls">
+    <div>
+      <span>VƯƠNG AN KHANG · THÁI NGỌC LINH</span>
+      &nbsp;·&nbsp;
+      <span id="counter">01 / 12</span>
+      &nbsp;·&nbsp;
+      <span>Phím tắt: ← → · Space · S (Lời thoại) · O (Tổng quan) · F (Full)</span>
+    </div>
+    <div class="ctrl-group">
+      <button class="ctrl-btn" onclick="prevStep()">← Prev</button>
+      <button class="ctrl-btn" onclick="nextStep()">Next →</button>
+      <button class="ctrl-btn" onclick="toggleNotes()">Notes (S)</button>
+      <button class="ctrl-btn" onclick="toggleOverview()">Grid (O)</button>
+      <button class="ctrl-btn" onclick="toggleFull()">Full (F)</button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let current = 0;
+    let startTs = Date.now();
+    let showModule = false;
+
+    const hiddenFrags = (el) => Array.from(el.querySelectorAll('.frag:not(.visible)'));
+
+    function readHashSlide() {
+      const n = parseInt(window.location.hash.replace('#', ''), 10);
+      if (!Number.isNaN(n) && n >= 1 && n <= slides.length) return n - 1;
+      return 0;
+    }
+
+    function sync(updateHash = true) {
+      slides.forEach((s, i) => {
+        s.classList.remove('active', 'prev');
+        if (i === current) s.classList.add('active');
+        else if (i < current) s.classList.add('prev');
+      });
+      document.getElementById('progressBar').style.width = `${((current + 1) / slides.length) * 100}%`;
+      document.getElementById('counter').textContent = `${String(current + 1).padStart(2, '0')} / ${slides.length}`;
+      document.getElementById('notesText').textContent = slides[current].dataset.notes || '';
+      if (updateHash) {
+        const targetHash = `#${current + 1}`;
+        if (window.location.hash !== targetHash) history.replaceState(null, '', targetHash);
+      }
+
+      const hidden = hiddenFrags(slides[current]);
+      if (hidden.length > 0 && slides[current].querySelectorAll('.frag.visible').length === 0) {
+        setTimeout(() => hidden[0].classList.add('visible'), 100);
+      }
+      renderGrid();
+    }
+
+    function nextStep() {
+      const hidden = hiddenFrags(slides[current]);
+      if (hidden.length > 0) { hidden[0].classList.add('visible'); return; }
+      if (current < slides.length - 1) { current++; sync(); }
+    }
+
+    function prevStep() {
+      if (current > 0) {
+        current--;
+        slides[current].querySelectorAll('.frag').forEach(f => f.classList.add('visible'));
+        sync();
+      }
+    }
+
+    function jumpTo(idx) {
+      current = idx;
+      slides[current].querySelectorAll('.frag').forEach(f => f.classList.add('visible'));
+      sync();
+      document.getElementById('overviewModal').classList.remove('open');
+    }
+
+    function toggleNotes() { document.getElementById('notesDrawer').classList.toggle('open'); }
+    function toggleOverview() { document.getElementById('overviewModal').classList.toggle('open'); }
+    function toggleFull() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    function resetTimer() {
+      startTs = Date.now();
+      document.getElementById('timer').textContent = '00:00';
+    }
+
+    function renderGrid() {
+      document.getElementById('ovGrid').innerHTML = slides.map((s, i) => `
+        <div class="ov-item ${i === current ? 'current' : ''}" onclick="jumpTo(${i})">
+          <div style="font-family:var(--font-mono); font-size:11px; color:var(--crimson); font-weight:700; margin-bottom:6px;">
+            ${String(i + 1).padStart(2, '0')} / ${slides.length}
+          </div>
+          <div style="font-weight:700; font-size:15px; color:var(--ink);">${s.dataset.title}</div>
+        </div>
+      `).join('');
+    }
+
+    function toggleDiff() {
+      showModule = !showModule;
+      const btn = document.getElementById('diffToggle');
+      const lbl = document.getElementById('diffLabel');
+      const body = document.getElementById('diffBody');
+      if (showModule) {
+        btn.textContent = 'Xem git diff';
+        lbl.textContent = 'payment.module.ts (+2 dòng)';
+        body.innerHTML = `<span class="hl-add">+ <span class="kw">import</span> { <span class="ty">ZaloPayGateway</span> } <span class="kw">from</span> <span class="str">'./gateways/zalopay.gateway'</span>;</span>
+
+<span class="kw">const</span> GATEWAY_PROVIDERS = [
+  <span class="ty">VnpayGateway</span>,
+  <span class="ty">MomoGateway</span>,
+  <span class="ty">StripeGateway</span>,
+<span class="hl-add">+ <span class="ty">ZaloPayGateway</span>,</span>
+];`;
+      } else {
+        btn.textContent = 'Xem payment.module.ts';
+        lbl.textContent = 'terminal · git diff --stat';
+        body.innerHTML = `$ git diff --stat
+ contracts/payment-gateway.interface.ts |  1 +
+ gateways/zalopay.gateway.ts            | 42 ++++++++
+ payment.module.ts                      |  2 +
+-------------------------------------------------
+<span class="hl-add"> PaymentService        -&gt;  0 lines changed</span>
+<span class="hl-add"> PaymentGatewayFactory -&gt;  0 lines changed</span>`;
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextStep(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevStep(); }
+      else if (e.key.toLowerCase() === 's') toggleNotes();
+      else if (e.key.toLowerCase() === 'o') toggleOverview();
+      else if (e.key.toLowerCase() === 'f') toggleFull();
+      else if (e.key === 'Escape') {
+        document.getElementById('overviewModal').classList.remove('open');
+        document.getElementById('notesDrawer').classList.remove('open');
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      current = readHashSlide();
+      slides[current].querySelectorAll('.frag').forEach(f => f.classList.add('visible'));
+      sync(false);
+    });
+
+    setInterval(() => {
+      const s = Math.floor((Date.now() - startTs) / 1000);
+      document.getElementById('timer').textContent =
+        `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }, 1000);
+
+    current = readHashSlide();
+    if (current > 0) slides[current].querySelectorAll('.frag').forEach(f => f.classList.add('visible'));
+    sync();
+  </script>
+</body>
+</html>
