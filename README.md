@@ -29,6 +29,8 @@ git checkout 02-after
 
 ## Cài đặt & Chạy Demo
 
+> **Yêu cầu môi trường:** Node.js `>= 20` (NestJS `12.6.3` · `@nestjs/cli` `12.0.15`).
+
 ```bash
 npm install
 git checkout 02-after
