@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { describe, expect, it, vi } from 'vitest';
 import {
   PaymentGatewayStrategy,
   PaymentProvider,
@@ -8,8 +9,8 @@ import { PaymentGatewayFactory } from './payment-gateway.factory';
 describe('PaymentGatewayFactory', () => {
   const mockVnpay: PaymentGatewayStrategy = {
     provider: PaymentProvider.VNPAY,
-    createPayment: jest.fn(),
-    parseWebhook: jest.fn(),
+    createPayment: vi.fn(),
+    parseWebhook: vi.fn(),
   };
 
   it('resolves registered gateway in O(1)', () => {

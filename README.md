@@ -9,7 +9,7 @@
 | Branch | Nội dung |
 | :--- | :--- |
 | `01-before` | `PaymentService` bản gốc với 2 khối `switch/case` (VNPay, MoMo, Stripe), khởi tạo cứng `new Stripe()` dùng `getOrThrow()` và copy-paste logic đối soát đơn hàng. |
-| `02-after` *(mặc định)* | Bản sau refactor áp dụng Strategy + Adapter + Factory + NestJS DI (`PAYMENT_GATEWAYS` Symbol token), có guard `NotFoundException`, Idempotency chống trùng webhook, fail-fast chống trùng provider, bộ Unit Test Jest và file demo ZaloPay. |
+| `02-after` *(mặc định)* | Bản sau refactor áp dụng Strategy + Adapter + Factory + NestJS DI (`PAYMENT_GATEWAYS` Symbol token), có guard `NotFoundException`, Idempotency chống trùng webhook, fail-fast chống trùng provider, bộ Unit Test Vitest và file demo ZaloPay. |
 
 ```bash
 # Kiểm tra branch & xem diff trước/sau
@@ -29,7 +29,7 @@ git checkout 02-after
 
 ## Cài đặt & Chạy Demo
 
-> **Yêu cầu môi trường:** Node.js `>= 20` (NestJS `12.6.3` · `@nestjs/cli` `12.0.15`).
+> **Yêu cầu môi trường:** Node.js `>= 22.12` (NestJS `12.6.3` · `@nestjs/cli` `12.0.15` · TypeScript `6` · Vitest).
 
 ```bash
 npm install

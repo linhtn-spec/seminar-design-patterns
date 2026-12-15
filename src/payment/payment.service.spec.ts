@@ -1,4 +1,5 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { OrderRepository } from '../orders/order.repository';
 import {
   PaymentGatewayStrategy,
@@ -17,10 +18,10 @@ describe('PaymentService (Refactored)', () => {
   it('delegates createPayment to the selected gateway strategy', async () => {
     const fakeGateway: PaymentGatewayStrategy = {
       provider: PaymentProvider.VNPAY,
-      createPayment: jest.fn().mockResolvedValue({
+      createPayment: vi.fn().mockResolvedValue({
         paymentUrl: 'https://sandbox.vnpayment.vn/mock-url',
       }),
-      parseWebhook: jest.fn(),
+      parseWebhook: vi.fn(),
     };
 
     const factory = new PaymentGatewayFactory([fakeGateway]);
@@ -38,8 +39,8 @@ describe('PaymentService (Refactored)', () => {
   it('marks order as PAID when webhook succeeds and amount matches', async () => {
     const fakeGateway: PaymentGatewayStrategy = {
       provider: PaymentProvider.MOMO,
-      createPayment: jest.fn(),
-      parseWebhook: jest.fn().mockReturnValue({
+      createPayment: vi.fn(),
+      parseWebhook: vi.fn().mockReturnValue({
         isSuccess: true,
         orderId: 'order-1',
         amount: 100_000,
@@ -61,8 +62,8 @@ describe('PaymentService (Refactored)', () => {
   it('throws BadRequestException when webhook amount mismatches order amount', async () => {
     const fakeGateway: PaymentGatewayStrategy = {
       provider: PaymentProvider.VNPAY,
-      createPayment: jest.fn(),
-      parseWebhook: jest.fn().mockReturnValue({
+      createPayment: vi.fn(),
+      parseWebhook: vi.fn().mockReturnValue({
         isSuccess: true,
         orderId: 'order-1',
         amount: 50_000, // Giả lập gian lận: đơn gốc 100_000đ
@@ -84,8 +85,8 @@ describe('PaymentService (Refactored)', () => {
   it('throws NotFoundException when webhook references a non-existent order', async () => {
     const fakeGateway: PaymentGatewayStrategy = {
       provider: PaymentProvider.VNPAY,
-      createPayment: jest.fn(),
-      parseWebhook: jest.fn().mockReturnValue({
+      createPayment: vi.fn(),
+      parseWebhook: vi.fn().mockReturnValue({
         isSuccess: true,
         orderId: 'order-999',
         amount: 100_000,
@@ -102,11 +103,11 @@ describe('PaymentService (Refactored)', () => {
   });
 
   it('is idempotent when receiving duplicate webhook for an already PAID order', async () => {
-    const markAsPaidSpy = jest.spyOn(orderRepo, 'markAsPaid');
+    const markAsPaidSpy = vi.spyOn(orderRepo, 'markAsPaid');
     const fakeGateway: PaymentGatewayStrategy = {
       provider: PaymentProvider.MOMO,
-      createPayment: jest.fn(),
-      parseWebhook: jest.fn().mockReturnValue({
+      createPayment: vi.fn(),
+      parseWebhook: vi.fn().mockReturnValue({
         isSuccess: true,
         orderId: 'order-1',
         amount: 100_000,
@@ -128,8 +129,8 @@ describe('PaymentService (Refactored)', () => {
   it('returns { ok: false } without updating order when webhook failed', async () => {
     const fakeGateway: PaymentGatewayStrategy = {
       provider: PaymentProvider.STRIPE,
-      createPayment: jest.fn(),
-      parseWebhook: jest.fn().mockReturnValue({
+      createPayment: vi.fn(),
+      parseWebhook: vi.fn().mockReturnValue({
         isSuccess: false,
         orderId: 'order-1',
         amount: 100_000,

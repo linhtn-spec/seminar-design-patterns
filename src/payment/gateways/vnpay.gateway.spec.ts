@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { describe, expect, it } from 'vitest';
 import { VnpayGateway } from './vnpay.gateway';
 
 describe('VnpayGateway (Adapter)', () => {
