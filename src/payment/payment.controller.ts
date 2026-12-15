@@ -1,7 +1,6 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { OrderRepository } from '../orders/order.repository';
-import { PaymentProvider } from './contracts/payment-gateway.interface';
-import { PaymentService } from './payment.service';
+import { PaymentProvider, PaymentService } from './payment.service';
 
 @Controller('payments')
 export class PaymentController {
