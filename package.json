@@ -1,23 +1,23 @@
 {
   "name": "nestjs-payment-patterns-seminar",
   "version": "1.0.0",
-  "description": "Seminar: Refactor Payment Gateway in NestJS (SOLID, Strategy, Adapter, Factory, DI)",
+  "description": "Seminar: Refactor Payment Gateway in NestJS 12 (SOLID, Strategy, Adapter, Factory, DI)",
   "author": "Vương An Khang, Thái Ngọc Linh",
   "private": true,
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "build": "nest build",
     "start": "nest start",
     "start:dev": "nest start --watch",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:cov": "jest --coverage"
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:cov": "vitest run --coverage"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",
-    "@nestjs/config": "^4.0.0",
+    "@nestjs/config": "^12.0.0",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
     "reflect-metadata": "^0.2.2",
@@ -27,22 +27,11 @@
   "devDependencies": {
     "@nestjs/cli": "^12.0.15",
     "@nestjs/testing": "^12.6.3",
-    "@types/jest": "^29.5.14",
+    "@swc/core": "^1.10.0",
     "@types/node": "^22.10.0",
-    "jest": "^29.7.0",
-    "ts-jest": "^29.2.5",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.7.3"
-  },
-  "jest": {
-    "moduleFileExtensions": ["js", "json", "ts"],
-    "rootDir": "src",
-    "testRegex": ".*\\.spec\\.ts$",
-    "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
-    },
-    "collectCoverageFrom": ["**/*.(t|j)s"],
-    "coverageDirectory": "../coverage",
-    "testEnvironment": "node"
+    "@vitest/coverage-v8": "^3.2.0",
+    "typescript": "^6.0.0",
+    "unplugin-swc": "^1.5.0",
+    "vitest": "^3.2.0"
   }
 }

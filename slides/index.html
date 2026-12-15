@@ -395,7 +395,7 @@ Mọi người cứ thoải mái ngắt lời hỏi giữa chừng nếu có ch�
           <div style="text-align:right;">
             <div class="presenter-label">Demo Repository</div>
             <div style="font-family:var(--font-mono); font-size:15px; font-weight:700;">01-before &nbsp;→&nbsp; 02-after</div>
-            <div style="font-size:13.5px; color:var(--muted); margin-top:4px;">NestJS 12 · TypeScript · Jest</div>
+            <div style="font-size:13.5px; color:var(--muted); margin-top:4px;">NestJS 12 · TypeScript · Vitest</div>
           </div>
         </div>
       </div>
@@ -892,7 +892,7 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
 
   <span class="kw">async</span> createPayment(orderId: <span class="ty">string</span>, provider: <span class="ty">PaymentProvider</span>) {
     <span class="kw">const</span> order = <span class="kw">await</span> <span class="kw">this</span>.orderRepo.findById(orderId);
-    <span class="kw">if</span> (!order || order.status !== <span class="str">'PENDING'</span>) <span class="kw">throw new</span> <span class="ty">BadRequestException</span>();
+    <span class="kw">if</span> (!order || order.status !== <span class="str">'PENDING'</span>) <span class="kw">throw new</span> <span class="ty">BadRequestException</span>(<span class="str">'Invalid order'</span>);
 <span class="hl-add">    <span class="kw">const</span> gateway = <span class="kw">this</span>.gatewayFactory.getGateway(provider);</span>
 <span class="hl-add">    <span class="kw">return</span> gateway.createPayment({ orderId: order.id, amount: order.amount });</span>
   }
@@ -929,15 +929,17 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
       </div>
       <div class="grid-2">
         <div style="display:flex; flex-direction:column; gap:16px;">
-          <div class="frag" style="display:flex; justify-content:space-between; align-items:center;">
-            <span class="presenter-label" style="color:var(--cobalt); margin:0;">Demo 1 · Thêm ZaloPay (3 bước)</span>
-            <button class="btn-subtle" id="diffToggle" onclick="toggleDiff()">Xem payment.module.ts</button>
+          <div class="frag" style="display:flex; flex-direction:column; gap:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="presenter-label" style="color:var(--cobalt); margin:0;">Demo 1 · Thêm ZaloPay (3 bước)</span>
+              <button class="btn-subtle" id="diffToggle" onclick="toggleDiff()">Xem payment.module.ts</button>
+            </div>
+            <ul class="ed-list cobalt" style="gap:9px;">
+              <li><strong>Bước 1:</strong> Thêm <code>ZALOPAY</code> vào enum <code>PaymentProvider</code>.</li>
+              <li><strong>Bước 2:</strong> Copy file <code>gateways/zalopay.gateway.ts</code>.</li>
+              <li><strong>Bước 3:</strong> Đăng ký <code>ZaloPayGateway</code> vào <code>GATEWAY_PROVIDERS</code>.</li>
+            </ul>
           </div>
-          <ul class="ed-list cobalt frag" style="gap:9px;">
-            <li><strong>Bước 1:</strong> Thêm <code>ZALOPAY</code> vào enum <code>PaymentProvider</code>.</li>
-            <li><strong>Bước 2:</strong> Copy file <code>gateways/zalopay.gateway.ts</code>.</li>
-            <li><strong>Bước 3:</strong> Đăng ký <code>ZaloPayGateway</code> vào <code>GATEWAY_PROVIDERS</code>.</li>
-          </ul>
           <div class="code-box forest frag" style="flex:1;">
             <div class="code-head">
               <span id="diffLabel">terminal · git diff --stat</span>
@@ -956,13 +958,13 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
         <div class="code-box forest frag">
           <div class="code-head">
             <span>src/payment/payment.service.spec.ts</span>
-            <span class="code-tag" style="color:#6ee7b7;">DEMO 2 · JEST (&lt;5ms)</span>
+            <span class="code-tag" style="color:#6ee7b7;">DEMO 2 · VITEST (&lt;5ms)</span>
           </div>
           <pre>it(<span class="str">'throws on webhook amount mismatch'</span>, <span class="kw">async</span> () =&gt; {
   <span class="kw">const</span> fakeGateway: <span class="ty">PaymentGatewayStrategy</span> = {
     provider: <span class="ty">PaymentProvider</span>.VNPAY,
-    createPayment: jest.fn(),
-    parseWebhook: jest.fn().mockReturnValue({
+    createPayment: vi.fn(),
+    parseWebhook: vi.fn().mockReturnValue({
       isSuccess: <span class="kw">true</span>,
       orderId: <span class="str">'order-1'</span>,
       amount: <span class="num">50_000</span>, <span class="cm">// Đơn gốc 100_000đ</span>
@@ -985,7 +987,7 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
     <section class="slide" data-title="TypeScript vs. Head First (Java)"
       data-notes="Một lưu ý nhỏ cho anh em nào đọc sách Head First Design Patterns hay Refactoring.guru: đa số ví dụ kinh điển được viết cho Java từ nhiều năm trước, nên khi mang sang TypeScript và NestJS mình cần giữ cái 'ý đồ', đừng chép nguyên si sơ đồ class.
 
-Ví dụ dễ thấy nhất: nếu bạn chỉ có 3 kiểu format ngày tháng hoặc tính giảm giá ngắn 2–3 dòng, đừng đẻ ra 3 class + 1 Factory + 1 Interface. Trong TypeScript, chỉ cần một object Record<Type, Function> đã là Strategy Pattern rồi, gọn hơn rất nhiều.">
+Ví dụ dễ thấy nhất: nếu bạn chỉ có 3 kiểu format ngày tháng hoặc tính giảm giá ngắn 2–3 dòng, đừng đẻ ra 3 class + 1 Factory + 1 Interface. Trong TypeScript, chỉ cần một object Record&lt;Type, Function&gt; đã là Strategy Pattern rồi, gọn hơn rất nhiều.">
       <div class="slide-header">
         <div class="header-top">
           <span class="eyebrow" style="color:var(--cobalt)"><span class="eyebrow-bar" style="background:var(--cobalt)"></span>04 · Thực chiến TypeScript</span>
