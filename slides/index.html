@@ -200,8 +200,9 @@
       line-height: 1.5; color: var(--code-txt); tab-size: 2;
     }
     .code-dense pre {
-      font-size: clamp(13px, 1.12vw, 15px);
-      line-height: 1.44;
+      font-size: clamp(11.5px, 0.96vw, 13.8px);
+      line-height: 1.36;
+      padding: 12px 15px;
     }
     .kw  { color: #c4b5fd; font-weight: 600; }
     .ty  { color: #7dd3fc; }
@@ -250,6 +251,7 @@
       color: var(--body); vertical-align: top; line-height: 1.45;
     }
     table.ed-table tr:last-child td { border-bottom: none; }
+    table.ed-table td code { font-size: 0.8em; white-space: nowrap; }
 
     /* Timeline (Slide 2) */
     .step-row {
@@ -590,7 +592,7 @@ Lúc này PaymentService phình lên gần 145 dòng. Mọi người để ý ha
           </div>
         </div>
 
-        <div class="code-box frag">
+        <div class="code-box code-dense frag">
           <div class="code-head">
             <span>src/payment/payment.service.ts &nbsp;(branch: 01-before)</span>
             <span class="code-tag" style="color:#f87171;">BEFORE · ~145 LOC</span>
@@ -599,7 +601,10 @@ Lúc này PaymentService phình lên gần 145 dòng. Mọi người để ý ha
 <span class="kw">export class</span> <span class="ty">PaymentService</span> {
 <span class="hl-del">  <span class="kw">private readonly</span> stripe: <span class="ty">Stripe</span>;</span>
 
-  <span class="kw">constructor</span>(<span class="kw">private</span> config: <span class="ty">ConfigService</span>, <span class="kw">private</span> orderRepo: <span class="ty">OrderRepository</span>) {
+  <span class="kw">constructor</span>(
+    <span class="kw">private</span> config: <span class="ty">ConfigService</span>,
+    <span class="kw">private</span> orderRepo: <span class="ty">OrderRepository</span>,
+  ) {
     <span class="kw">this</span>.stripe = <span class="kw">new</span> <span class="ty">Stripe</span>(<span class="kw">this</span>.config.getOrThrow(<span class="str">'STRIPE_SECRET_KEY'</span>));
   }
 
@@ -942,7 +947,9 @@ Nhiều bạn khi mới viết Factory hay rơi vào cái bẫy là chuyển swi
   ) {
     <span class="kw">for</span> (<span class="kw">const</span> gw <span class="kw">of</span> gateways) {
       <span class="kw">if</span> (<span class="kw">this</span>.registry.has(gw.provider)) {
-        <span class="kw">throw new</span> <span class="ty">Error</span>(<span class="str">`Duplicate payment gateway provider: ${gw.provider}`</span>);
+        <span class="kw">throw new</span> <span class="ty">Error</span>(
+          <span class="str">`Duplicate payment gateway provider: ${gw.provider}`</span>,
+        );
       }
       <span class="kw">this</span>.registry.set(gw.provider, gw);
     }
@@ -951,7 +958,9 @@ Nhiều bạn khi mới viết Factory hay rơi vào cái bẫy là chuyển swi
   getGateway(provider: <span class="ty">PaymentProvider</span>) {
     <span class="kw">const</span> gw = <span class="kw">this</span>.registry.get(provider);
     <span class="kw">if</span> (!gw) {
-      <span class="kw">throw new</span> <span class="ty">BadRequestException</span>(<span class="str">`Unsupported payment provider: ${provider}`</span>);
+      <span class="kw">throw new</span> <span class="ty">BadRequestException</span>(
+        <span class="str">`Unsupported payment provider: ${provider}`</span>,
+      );
     }
     <span class="kw">return</span> gw;
   }
@@ -1050,19 +1059,23 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
 
   <span class="kw">async</span> createPayment(orderId: <span class="ty">string</span>, provider: <span class="ty">PaymentProvider</span>) {
     <span class="kw">const</span> order = <span class="kw">await</span> <span class="kw">this</span>.orderRepo.findById(orderId);
-    <span class="kw">if</span> (!order || order.status !== <span class="str">'PENDING'</span>) <span class="kw">throw new</span> <span class="ty">BadRequestException</span>(<span class="str">'Invalid order'</span>);
+    <span class="kw">if</span> (!order || order.status !== <span class="str">'PENDING'</span>)
+      <span class="kw">throw new</span> <span class="ty">BadRequestException</span>(<span class="str">'Invalid order'</span>);
 <span class="hl-add">    <span class="kw">const</span> gateway = <span class="kw">this</span>.gatewayFactory.getGateway(provider);</span>
-<span class="hl-add">    <span class="kw">return</span> gateway.createPayment({ orderId: order.id, amount: order.amount });</span>
+<span class="hl-add">    <span class="kw">return</span> gateway.createPayment({</span>
+<span class="hl-add">      orderId: order.id, amount: order.amount,</span>
+<span class="hl-add">    });</span>
   }
 
   <span class="kw">async</span> handleWebhook(provider: <span class="ty">PaymentProvider</span>, raw: <span class="ty">Record</span>&lt;<span class="ty">string</span>, <span class="ty">any</span>&gt;) {
-<span class="hl-add">    <span class="kw">const</span> result = <span class="kw">this</span>.gatewayFactory.getGateway(provider).parseWebhook(raw);</span>
+<span class="hl-add">    <span class="kw">const</span> result = <span class="kw">this</span>.gatewayFactory</span>
+<span class="hl-add">      .getGateway(provider).parseWebhook(raw);</span>
     <span class="kw">if</span> (!result.isSuccess) <span class="kw">return</span> { ok: <span class="kw">false</span> };
-
     <span class="kw">const</span> order = <span class="kw">await</span> <span class="kw">this</span>.orderRepo.findById(result.orderId);
     <span class="kw">if</span> (!order) <span class="kw">throw new</span> <span class="ty">NotFoundException</span>(<span class="str">'Order not found'</span>);
     <span class="kw">if</span> (order.status === <span class="str">'PAID'</span>) <span class="kw">return</span> { ok: <span class="kw">true</span> }; <span class="cm">// Idempotent</span>
-    <span class="kw">if</span> (order.amount !== result.amount) <span class="kw">throw new</span> <span class="ty">BadRequestException</span>(<span class="str">'Amount mismatch'</span>);
+    <span class="kw">if</span> (order.amount !== result.amount)
+      <span class="kw">throw new</span> <span class="ty">BadRequestException</span>(<span class="str">'Amount mismatch'</span>);
     <span class="kw">await</span> <span class="kw">this</span>.orderRepo.markAsPaid(order.id, result.transactionId);
     <span class="kw">return</span> { ok: <span class="kw">true</span> };
   }
@@ -1118,7 +1131,9 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
             <span>src/payment/payment.service.spec.ts</span>
             <span class="code-tag" style="color:#6ee7b7;">DEMO 2 · VITEST (&lt;5ms)</span>
           </div>
-          <pre>it(<span class="str">'throws BadRequestException when webhook amount mismatches order amount'</span>, <span class="kw">async</span> () =&gt; {
+          <pre>it(
+  <span class="str">'throws BadRequestException when webhook amount mismatches order amount'</span>,
+  <span class="kw">async</span> () =&gt; {
   <span class="kw">const</span> fakeGateway: <span class="ty">PaymentGatewayStrategy</span> = {
     provider: <span class="ty">PaymentProvider</span>.VNPAY,
     createPayment: vi.fn(),
@@ -1135,7 +1150,9 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
 
 <span class="hl-add">  <span class="kw">await</span> expect(</span>
 <span class="hl-add">    service.handleWebhook(<span class="ty">PaymentProvider</span>.VNPAY, {}),</span>
-<span class="hl-add">  ).rejects.toThrow(<span class="kw">new</span> <span class="ty">BadRequestException</span>(<span class="str">'Amount mismatch'</span>));</span>
+<span class="hl-add">  ).rejects.toThrow(</span>
+<span class="hl-add">    <span class="kw">new</span> <span class="ty">BadRequestException</span>(<span class="str">'Amount mismatch'</span>),</span>
+<span class="hl-add">  );</span>
 });</pre>
         </div>
       </div>
