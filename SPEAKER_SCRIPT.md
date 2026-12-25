@@ -114,7 +114,7 @@
 ### Slide 13 — Trade-offs: Khi nào KHÔNG nên dùng? (2 phút)
 > Trước khi kết thúc, mình muốn dành một slide để nói thật về mặt trái — vì không có giải pháp kiến trúc nào miễn phí cả.
 >
-> Sau khi refactor, số lượng file tăng lên gấp 3–4 lần. Với bạn mới vào dự án, bấm `Cmd+Click` vào `gateway.createPayment()` nó sẽ nhảy tới file interface thay vì nhảy thẳng vào đoạn code đang chạy.
+> Sau khi refactor, riêng phần logic thanh toán từ 1 file `PaymentService` đã tách thành 6 file (chưa kể 3 file test; tính cả module/controller thì cả thư mục `src/payment` tăng từ 3 lên 8 file code). Với bạn mới vào dự án, bấm `Cmd+Click` vào `gateway.createPayment()` nó sẽ nhảy tới file interface thay vì nhảy thẳng vào đoạn code đang chạy.
 >
 > Vậy nên quy tắc thực dụng mình hay áp dụng là **Rule of Three**: nếu sản phẩm của bạn chỉ gắn chết với đúng một cổng thanh toán và không có kế hoạch mở rộng, hãy cứ viết đơn giản nhất có thể. Chỉ rút Design Pattern ra dùng khi nỗi đau thực sự xuất hiện. Nhớ một câu thôi: code dễ đọc, dễ sửa và dễ xóa luôn đáng giá hơn code cố nhét nhiều pattern.
 
