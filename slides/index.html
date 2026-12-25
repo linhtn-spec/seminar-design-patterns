@@ -436,50 +436,56 @@ Nhớ một ý nữa: nguyên lý thiết kế như SOLID luôn đi trước; De
         <h2>Design Pattern là gì? 3 nhóm kinh điển (GoF)</h2>
       </div>
       <div class="content" style="justify-content:space-between;">
-        <div class="callout ink frag">
-          <strong>Design Pattern</strong> là giải pháp mẫu có thể tái sử dụng cho bài toán thiết kế lặp đi lặp lại — <strong>KHÔNG phải</strong> thư viện hay code copy-paste, mà là <em>bản thiết kế tư duy &amp; từ vựng chung</em> cho cả team.
+        <div class="callout ink frag" style="font-size:clamp(17px, 1.45vw, 20.5px);">
+          <strong>Giải pháp mẫu tái sử dụng</strong> — không phải thư viện hay copy-paste, mà là <em>ngôn ngữ chung</em> cho cả team.
         </div>
 
-        <div class="grid-3">
+        <div class="grid-3" style="align-items:center;">
           <div class="col-div frag">
-            <div style="margin-bottom:16px;">
-              <div style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--ochre); letter-spacing:0.08em; margin-bottom:4px;">CREATIONAL</div>
-              <div style="font-size:22px; font-weight:750; color:var(--ink);">Khởi tạo đối tượng</div>
+            <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:20px;">
+              <span style="font-family:var(--font-mono); font-size:52px; font-weight:800; color:var(--ochre); line-height:1;">C</span>
+              <div>
+                <div style="font-family:var(--font-mono); font-size:11.5px; font-weight:700; color:var(--ochre); letter-spacing:0.08em;">CREATIONAL</div>
+                <div style="font-size:21px; font-weight:750; color:var(--ink);">Khởi tạo</div>
+              </div>
             </div>
-            <ul class="ed-list ochre">
-              <li><strong>Mục tiêu:</strong> Tách logic <code>new</code> khỏi nơi sử dụng.</li>
-              <li><strong>Ví dụ GoF:</strong> Factory, Singleton, Builder.</li>
-              <li><strong>Hôm nay:</strong> <strong>Factory + NestJS DI</strong>.</li>
+            <ul class="ed-list ochre" style="gap:12px;">
+              <li>Factory · Singleton · Builder</li>
+              <li><strong>Hôm nay:</strong> Factory + NestJS DI</li>
             </ul>
           </div>
 
           <div class="col-div frag">
-            <div style="margin-bottom:16px;">
-              <div style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--forest); letter-spacing:0.08em; margin-bottom:4px;">STRUCTURAL</div>
-              <div style="font-size:22px; font-weight:750; color:var(--ink);">Lắp ghép cấu trúc</div>
+            <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:20px;">
+              <span style="font-family:var(--font-mono); font-size:52px; font-weight:800; color:var(--forest); line-height:1;">S</span>
+              <div>
+                <div style="font-family:var(--font-mono); font-size:11.5px; font-weight:700; color:var(--forest); letter-spacing:0.08em;">STRUCTURAL</div>
+                <div style="font-size:21px; font-weight:750; color:var(--ink);">Cấu trúc</div>
+              </div>
             </div>
-            <ul class="ed-list forest">
-              <li><strong>Mục tiêu:</strong> Kết nối các interface lệch nhau.</li>
-              <li><strong>Ví dụ GoF:</strong> Adapter, Decorator, Facade.</li>
-              <li><strong>Hôm nay:</strong> <strong>Adapter</strong> (chuẩn hóa webhook).</li>
+            <ul class="ed-list forest" style="gap:12px;">
+              <li>Adapter · Decorator · Facade</li>
+              <li><strong>Hôm nay:</strong> Adapter</li>
             </ul>
           </div>
 
           <div class="col-div frag">
-            <div style="margin-bottom:16px;">
-              <div style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--cobalt); letter-spacing:0.08em; margin-bottom:4px;">BEHAVIORAL</div>
-              <div style="font-size:22px; font-weight:750; color:var(--ink);">Hành vi &amp; tương tác</div>
+            <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:20px;">
+              <span style="font-family:var(--font-mono); font-size:52px; font-weight:800; color:var(--cobalt); line-height:1;">B</span>
+              <div>
+                <div style="font-family:var(--font-mono); font-size:11.5px; font-weight:700; color:var(--cobalt); letter-spacing:0.08em;">BEHAVIORAL</div>
+                <div style="font-size:21px; font-weight:750; color:var(--ink);">Hành vi</div>
+              </div>
             </div>
-            <ul class="ed-list cobalt">
-              <li><strong>Mục tiêu:</strong> Đóng gói thuật toán linh hoạt lúc runtime.</li>
-              <li><strong>Ví dụ GoF:</strong> Strategy, Observer, Chain.</li>
-              <li><strong>Hôm nay:</strong> <strong>Strategy</strong> (mỗi cổng 1 class).</li>
+            <ul class="ed-list cobalt" style="gap:12px;">
+              <li>Strategy · Observer · Chain</li>
+              <li><strong>Hôm nay:</strong> Strategy</li>
             </ul>
           </div>
         </div>
 
-        <div class="callout cobalt frag" style="font-size:clamp(15.5px, 1.25vw, 18px);">
-          <strong>Lưu ý:</strong> Nguyên lý thiết kế (SOLID, <em>&ldquo;Encapsulate what varies&rdquo;</em>) luôn đi trước — Design Pattern là cách cụ thể hóa nguyên lý đó.
+        <div class="callout cobalt frag" style="font-size:clamp(16px, 1.35vw, 19px);">
+          <strong>Nguyên lý (SOLID) đi trước</strong> — Pattern là cách cụ thể hóa.
         </div>
       </div>
     </section>
@@ -503,49 +509,47 @@ Bốn — Thích nghi với stack: trong TypeScript và NestJS, mình giữ ý �
       </div>
       <div class="content" style="justify-content:space-between;">
         <div class="grid-4 frag">
-          <div class="flow-step" style="border-top-color:var(--crimson);">
+          <div class="flow-step" style="border-top-color:var(--crimson); padding:18px 20px;">
             <div class="flow-num" style="color:var(--crimson);">01 · VẤN ĐỀ</div>
-            <div class="flow-title">Nhận diện Code Smell</div>
-            <div class="flow-desc">Thấy đau thật: <code>switch/case</code> dài, sửa 1 hỏng nhiều, khó test.</div>
+            <div class="flow-title" style="font-size:clamp(19px, 1.55vw, 22px);">Code Smell</div>
+            <div class="flow-desc">Đau thật mới tách</div>
           </div>
-          <div class="flow-step" style="border-top-color:var(--ochre);">
+          <div class="flow-step" style="border-top-color:var(--ochre); padding:18px 20px;">
             <div class="flow-num" style="color:var(--ochre);">02 · NGUYÊN LÝ</div>
-            <div class="flow-title">Gọi tên SOLID</div>
-            <div class="flow-desc">Vi phạm SRP, OCP hay DIP? Hiểu <em>tại sao</em> code bị cứng.</div>
+            <div class="flow-title" style="font-size:clamp(19px, 1.55vw, 22px);">SOLID</div>
+            <div class="flow-desc">SRP · OCP · DIP</div>
           </div>
-          <div class="flow-step" style="border-top-color:var(--cobalt);">
+          <div class="flow-step" style="border-top-color:var(--cobalt); padding:18px 20px;">
             <div class="flow-num" style="color:var(--cobalt);">03 · LỰA CHỌN</div>
-            <div class="flow-title">Chọn pattern vừa đủ</div>
-            <div class="flow-desc">Map đúng nỗi đau → đúng pattern (không cố nhét 23 pattern).</div>
+            <div class="flow-title" style="font-size:clamp(19px, 1.55vw, 22px);">Pattern vừa đủ</div>
+            <div class="flow-desc">Đúng nỗi đau</div>
           </div>
-          <div class="flow-step" style="border-top-color:var(--forest);">
+          <div class="flow-step" style="border-top-color:var(--forest); padding:18px 20px;">
             <div class="flow-num" style="color:var(--forest);">04 · THÍCH NGHI</div>
-            <div class="flow-title">Khớp TS &amp; NestJS</div>
-            <div class="flow-desc">Giữ <strong>ý đồ</strong>, tận dụng DI, <code>interface</code>, <code>Record&lt;K, V&gt;</code>.</div>
+            <div class="flow-title" style="font-size:clamp(19px, 1.55vw, 22px);">TS &amp; NestJS</div>
+            <div class="flow-desc">DI · <code>interface</code></div>
           </div>
         </div>
 
-        <div class="grid-2" style="align-items:start;">
+        <div class="grid-2" style="align-items:center;">
           <div class="frag" style="padding-right:18px;">
-            <div class="presenter-label" style="color:var(--crimson); margin-bottom:12px;">Nên tránh</div>
-            <ul class="ed-list" style="gap:10px;">
-              <li style="font-size:clamp(15.5px, 1.28vw, 18px);">Học thuộc 23 pattern rồi <strong>cố tìm chỗ nhét</strong>.</li>
-              <li style="font-size:clamp(15.5px, 1.28vw, 18px);"><strong>Abstraction quá sớm</strong> cho hàm 20 dòng đơn giản.</li>
-              <li style="font-size:clamp(15.5px, 1.28vw, 18px);">Bê nguyên sơ đồ class kiểu Java sang TypeScript.</li>
+            <div class="presenter-label" style="color:var(--crimson); margin-bottom:14px;">Nên tránh</div>
+            <ul class="ed-list">
+              <li>Học thuộc 23 pattern rồi <strong>cố nhét</strong>.</li>
+              <li><strong>Abstraction sớm</strong> / bê nguyên Java.</li>
             </ul>
           </div>
           <div class="frag" style="border-left:1px solid var(--rule); padding-left:28px;">
-            <div class="presenter-label" style="color:var(--forest); margin-bottom:12px;">Thực chiến</div>
-            <ul class="ed-list forest" style="gap:10px;">
-              <li style="font-size:clamp(15.5px, 1.28vw, 18px);">Bắt đầu đơn giản — <strong>thấy đau thật</strong> rồi mới rút pattern.</li>
-              <li style="font-size:clamp(15.5px, 1.28vw, 18px);">Dùng tên pattern làm <strong>ngôn ngữ chung</strong> khi review PR.</li>
-              <li style="font-size:clamp(15.5px, 1.28vw, 18px);">Chỉ tách khi thấy dấu hiệu lặp hoặc khó mở rộng rõ ràng.</li>
+            <div class="presenter-label" style="color:var(--forest); margin-bottom:14px;">Thực chiến</div>
+            <ul class="ed-list forest">
+              <li>Bắt đầu đơn giản — <strong>đau thật mới tách</strong>.</li>
+              <li>Dùng làm <strong>từ vựng chung</strong> khi review.</li>
             </ul>
           </div>
         </div>
 
-        <div class="callout ink frag" style="font-size:clamp(15.5px, 1.28vw, 18.5px);">
-          <strong>Áp dụng ngay:</strong> Đi đúng 4 bước này với bài toán thực tế <strong>Payment Gateway</strong> — bắt đầu từ Bước 1 (soi code <code>01-before</code>).
+        <div class="callout ink frag" style="font-size:clamp(16px, 1.35vw, 19px);">
+          <strong>Áp dụng ngay:</strong> Đi 4 bước này với <strong>Payment Gateway</strong> (<code>01-before</code>) →
         </div>
       </div>
     </section>
