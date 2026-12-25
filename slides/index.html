@@ -1189,7 +1189,7 @@ Ví dụ dễ thấy nhất: nếu bạn chỉ có 3 kiểu format ngày tháng 
 
 Sau khi refactor, riêng phần logic thanh toán từ 1 file PaymentService đã tách thành 6 file (chưa kể 3 file test; tính cả module/controller thì cả thư mục src/payment tăng từ 3 lên 8 file code). Với bạn mới vào dự án, bấm Cmd+Click vào gateway.createPayment() nó sẽ nhảy tới file interface thay vì nhảy thẳng vào đoạn code đang chạy.
 
-Vậy nên quy tắc thực dụng mình hay áp dụng là 'Rule of Three': nếu sản phẩm của bạn chỉ gắn chết với đúng một cổng thanh toán và không có kế hoạch mở rộng, hãy cứ viết đơn giản nhất có thể. Chỉ rút Design Pattern ra dùng khi nỗi đau thực sự xuất hiện. Nhớ một câu thôi: code dễ đọc, dễ sửa và dễ xóa luôn đáng giá hơn code cố nhét nhiều pattern.">
+Vậy nên quy tắc thực dụng mình hay áp dụng là 'Rule of Three': lần 1 cứ viết thẳng, lần 2 tạm chấp nhận, đến lần thứ 3 lặp lại (≥ 3 biến thể thực sự, như khi thêm Stripe ở Sprint 8) mới refactor tách pattern. Nếu sản phẩm chỉ gắn chết với đúng một cổng thanh toán và không có kế hoạch mở rộng, hãy cứ viết đơn giản nhất có thể. Chỉ rút Design Pattern ra dùng khi nỗi đau thực sự xuất hiện. Nhớ một câu thôi: code dễ đọc, dễ sửa và dễ xóa luôn đáng giá hơn code cố nhét nhiều pattern.">
       <div class="slide-header">
         <div class="header-top">
           <span class="eyebrow" style="color:var(--crimson)"><span class="eyebrow-bar" style="background:var(--crimson)"></span>05 · Trade-offs</span>
@@ -1210,7 +1210,7 @@ Vậy nên quy tắc thực dụng mình hay áp dụng là 'Rule of Three': n�
           <div class="frag" style="border-left:1px solid var(--rule); padding-left:32px;">
             <div class="presenter-label" style="color:var(--forest); margin-bottom:18px;">Quy tắc thực dụng</div>
             <ul class="ed-list forest">
-              <li><strong>Rule of Three:</strong> Chỉ tách khi có ≥ 2–3 biến thể thực sự.</li>
+              <li><strong>Rule of Three:</strong> Chỉ tách khi có ≥ 3 biến thể thực sự.</li>
               <li><strong>1 cổng cố định → Giữ đơn giản:</strong> Dự án chỉ dùng duy nhất Stripe thì viết thẳng.</li>
               <li><strong>Refactor theo nỗi đau thật:</strong> Thấy Code Smell rõ ràng rồi hãy tách.</li>
             </ul>

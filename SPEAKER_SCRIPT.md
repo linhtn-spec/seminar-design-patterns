@@ -116,7 +116,7 @@
 >
 > Sau khi refactor, riêng phần logic thanh toán từ 1 file `PaymentService` đã tách thành 6 file (chưa kể 3 file test; tính cả module/controller thì cả thư mục `src/payment` tăng từ 3 lên 8 file code). Với bạn mới vào dự án, bấm `Cmd+Click` vào `gateway.createPayment()` nó sẽ nhảy tới file interface thay vì nhảy thẳng vào đoạn code đang chạy.
 >
-> Vậy nên quy tắc thực dụng mình hay áp dụng là **Rule of Three**: nếu sản phẩm của bạn chỉ gắn chết với đúng một cổng thanh toán và không có kế hoạch mở rộng, hãy cứ viết đơn giản nhất có thể. Chỉ rút Design Pattern ra dùng khi nỗi đau thực sự xuất hiện. Nhớ một câu thôi: code dễ đọc, dễ sửa và dễ xóa luôn đáng giá hơn code cố nhét nhiều pattern.
+> Vậy nên quy tắc thực dụng mình hay áp dụng là **Rule of Three**: lần 1 cứ viết thẳng, lần 2 tạm chấp nhận, đến lần thứ 3 lặp lại (≥ 3 biến thể thực sự, như khi thêm Stripe ở Sprint 8) mới refactor tách pattern. Nếu sản phẩm chỉ gắn chết với đúng một cổng thanh toán và không có kế hoạch mở rộng, hãy cứ viết đơn giản nhất có thể. Chỉ rút Design Pattern ra dùng khi nỗi đau thực sự xuất hiện. Nhớ một câu thôi: code dễ đọc, dễ sửa và dễ xóa luôn đáng giá hơn code cố nhét nhiều pattern.
 
 ### Slide 14 — Cảm ơn & Q&A (5–10 phút)
 > Đó là toàn bộ hành trình từ một hàm `switch/case` rối rắm sang một thiết kế gọn gàng, dễ mở rộng và dễ viết test hơn trong NestJS.
