@@ -32,14 +32,14 @@ git checkout 02-after
 > **Yêu cầu môi trường:** Node.js `>= 22.12` (NestJS `12.6.3` · `@nestjs/cli` `12.0.15` · TypeScript `6` · Vitest).
 
 ```bash
-npm install
+pnpm install
 git checkout 02-after
-npm run build
-npm test
+pnpm build
+pnpm test
 ```
 
 ### Live Demo Slide 11 (Thêm ZaloPay không đụng vào `PaymentService`)
 1. Thêm `ZALOPAY = 'ZALOPAY'` vào enum `PaymentProvider` trong `src/payment/contracts/payment-gateway.interface.ts`.
 2. Copy `demo-snippets/zalopay.gateway.ts` vào `src/payment/gateways/zalopay.gateway.ts`.
 3. Đăng ký `ZaloPayGateway` vào mảng `GATEWAY_PROVIDERS` trong `src/payment/payment.module.ts`.
-4. Chạy `git diff --stat` và `git diff src/payment/payment.service.ts` → **0 dòng thay đổi** ở `PaymentService` và `PaymentGatewayFactory`.
+4. Chạy `git add -N . && git diff --stat` và `git diff src/payment/payment.service.ts` → **0 dòng thay đổi** ở `PaymentService` và `PaymentGatewayFactory`.

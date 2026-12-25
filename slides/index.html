@@ -377,7 +377,7 @@ Mọi người cứ thoải mái ngắt lời hỏi giữa chừng nếu có ch�
       <div class="cover-wrap">
         <div class="cover-top">
           <span style="color:var(--crimson); font-weight:700;">TECH SEMINAR · NESTJS &amp; TYPESCRIPT</span>
-          <span style="color:var(--muted);">45 PHÚT · LIVE REFACTOR</span>
+          <span style="color:var(--muted);">45–50 PHÚT · LIVE REFACTOR</span>
         </div>
 
         <div class="cover-mid">
@@ -392,7 +392,8 @@ Mọi người cứ thoải mái ngắt lời hỏi giữa chừng nếu có ch�
             <div class="agenda-row"><span>01</span> Tổng quan Design Pattern</div>
             <div class="agenda-row"><span>02</span> Bài toán &amp; Code Smell</div>
             <div class="agenda-row"><span>03</span> Refactor 3 lớp Pattern</div>
-            <div class="agenda-row"><span>04</span> Before / After, Demo &amp; Trade-offs</div>
+            <div class="agenda-row"><span>04</span> Before / After &amp; Live Demo</div>
+            <div class="agenda-row"><span>05</span> Thực chiến TS &amp; Trade-offs</div>
           </div>
         </div>
 
@@ -420,7 +421,7 @@ Mọi người cứ thoải mái ngắt lời hỏi giữa chừng nếu có ch�
     <section class="slide" data-title="Design Pattern là gì? 3 nhóm GoF"
       data-notes="Trước khi mở code, mình thống nhất nhanh một câu hỏi cơ bản: Design Pattern thực chất là gì?
 
-Nói ngắn gọn, nó là giải pháp mẫu có thể tái sử dụng cho những bài toán thiết kế lặp đi lặp lại. Nó KHÔNG phải thư viện để npm install, cũng không phải đoạn code copy-paste — mà là bản thiết kế tư duy, và quan trọng hơn là từ vựng chung để anh em review PR hay thảo luận kiến trúc hiểu nhau ngay. Ví dụ chỉ cần nói 'chỗ này tách Strategy với Adapter đi' là cả team hình dung được cấu trúc.
+Nói ngắn gọn, nó là giải pháp mẫu có thể tái sử dụng cho những bài toán thiết kế lặp đi lặp lại. Nó KHÔNG phải thư viện để pnpm install, cũng không phải đoạn code copy-paste — mà là bản thiết kế tư duy, và quan trọng hơn là từ vựng chung để anh em review PR hay thảo luận kiến trúc hiểu nhau ngay. Ví dụ chỉ cần nói 'chỗ này tách Strategy với Adapter đi' là cả team hình dung được cấu trúc.
 
 Trong sách kinh điển Gang of Four có 23 pattern chia làm 3 nhóm lớn:
 - Creational (Khởi tạo): giúp tách logic tạo object và từ khóa new khỏi nơi sử dụng — ví dụ Factory, Singleton, Builder. Hôm nay mình dùng Factory kết hợp NestJS DI.
@@ -560,7 +561,7 @@ Bốn — Thích nghi với stack: trong TypeScript và NestJS, mình giữ ý �
 
 Công bằng mà nói, hồi Sprint 1 khi dự án chỉ có mỗi VNPay, viết như vậy hoàn toàn hợp lý — khoảng 35 dòng, chạy ngon, ship kịp deadline. Nhưng vấn đề bắt đầu lộ ra ở Sprint 4 khi khách đòi thêm ví MoMo, rồi Sprint 8 mở rộng thêm Stripe.
 
-Lúc này PaymentService phình lên gần 145 dòng. Mọi người để ý hai chỗ: thứ nhất là new Stripe() với getOrThrow('STRIPE_SECRET_KEY') nằm chết cứng trong constructor; thứ hai là hai khối switch (provider) dài ngoằng ở cả createPayment lẫn handleWebhook, trộn lẫn chuyện kiểm tra đơn hàng với chi tiết kỹ thuật của từng cổng. Khoan hãy nhắc tên pattern gì vội, mình thử khám bệnh xem đoạn code này đang có vấn đề gì trước đã.">
+Lúc này PaymentService phình lên gần 145 dòng. Mọi người để ý hai chỗ: thứ nhất là new Stripe() với getOrThrow('STRIPE_SECRET_KEY') nằm chết cứng trong constructor; thứ hai là hai khối switch (provider) dài ngoằng ở cả createPayment lẫn handleWebhook, trộn lẫn chuyện kiểm tra đơn hàng với chi tiết kỹ thuật của từng cổng. Khoan áp dụng vội mấy pattern vừa kể, mình thử khám bệnh xem đoạn code này đang có vấn đề gì trước đã.">
       <div class="slide-header">
         <div class="header-top">
           <span class="eyebrow" style="color:var(--crimson)"><span class="eyebrow-bar" style="background:var(--crimson)"></span>02 · Đặt vấn đề</span>
@@ -866,7 +867,7 @@ Lưu ý thực tế khi lên production: bản demo này giản lược bước 
                 <tr><th>Trường</th><th>VNPay</th><th>MoMo</th><th>Stripe</th></tr>
               </thead>
               <tbody>
-                <tr><td><strong>OK</strong></td><td><code>'00'</code></td><td><code>resultCode === 0</code></td><td><code>session.completed</code></td></tr>
+                <tr><td><strong>OK</strong></td><td><code>'00'</code></td><td><code>resultCode === 0</code></td><td><code>checkout.session.completed</code></td></tr>
                 <tr><td><strong>Mã đơn</strong></td><td><code>vnp_TxnRef</code></td><td><code>orderId</code></td><td><code>metadata.orderId</code></td></tr>
                 <tr><td><strong>Số tiền</strong></td><td><code>vnp_Amount / 100</code></td><td><code>amount</code></td><td><code>amount_total</code></td></tr>
                 <tr><td><strong>Mã GD</strong></td><td><code>vnp_TransactionNo</code></td><td><code>transId</code></td><td><code>payment_intent</code></td></tr>
@@ -915,17 +916,17 @@ parseWebhook(raw: <span class="ty">Record</span>&lt;<span class="ty">string</spa
 
 Nhiều bạn khi mới viết Factory hay rơi vào cái bẫy là chuyển switch/case từ Service sang Factory rồi gọi new VnpayGateway(this.config) ở trong đó. Làm vậy thì Factory lại phải nhận hộ hàng tá dependency như ConfigService, HttpService, Logger, mà thêm cổng mới vẫn phải sửa Factory.
 
-Ở đây mình đăng ký một Custom Provider với Symbol('PAYMENT_GATEWAYS') ngay trong PaymentModule. NestJS sẽ tự khởi tạo từng Gateway với đầy đủ dependency riêng của nó, gom thành một mảng rồi đẩy vào PaymentGatewayFactory. Factory đưa vào Map để tra cứu O(1), đồng thời check trùng provider ngay lúc boot app để fail-fast nếu lỡ khai báo nhầm — sạch bóng switch/case lẫn new.">
+Ở đây mình đăng ký một Custom Provider với Symbol('PAYMENT_GATEWAYS') ngay trong PaymentModule. NestJS sẽ tự khởi tạo từng Gateway với đầy đủ dependency riêng của nó, gom thành một mảng rồi đẩy vào PaymentGatewayFactory. Factory đưa vào Map để tra cứu O(1), đồng thời check trùng provider ngay lúc boot app để fail-fast nếu lỡ khai báo nhầm — sạch bóng switch/case lẫn new Gateway thủ công.">
       <div class="slide-header">
         <div class="header-top">
           <span class="eyebrow" style="color:var(--ochre)"><span class="eyebrow-bar" style="background:var(--ochre)"></span>03 · Bước 3 — Factory + NestJS DI</span>
           <span class="slide-idx">09 / 14</span>
         </div>
-        <h2>Lắp ráp động bằng Custom Provider, loại bỏ từ khóa <code>new</code></h2>
+        <h2>Lắp ráp động bằng Custom Provider, không tự <code>new</code> Gateway</h2>
       </div>
       <div class="content">
         <div class="grid-2">
-          <div class="code-box ochre frag">
+          <div class="code-box ochre code-dense frag">
             <div class="code-head">
               <span>payment-gateway.factory.ts</span>
               <span class="code-tag" style="color:#fcd34d;">O(1) MAP</span>
@@ -940,14 +941,18 @@ Nhiều bạn khi mới viết Factory hay rơi vào cái bẫy là chuyển swi
 <span class="hl-add">    <span class="dec">@Inject</span>(PAYMENT_GATEWAYS) gateways: <span class="ty">PaymentGatewayStrategy</span>[],</span>
   ) {
     <span class="kw">for</span> (<span class="kw">const</span> gw <span class="kw">of</span> gateways) {
-      <span class="kw">if</span> (<span class="kw">this</span>.registry.has(gw.provider)) <span class="kw">throw new</span> <span class="ty">Error</span>(<span class="str">'Duplicate provider'</span>);
+      <span class="kw">if</span> (<span class="kw">this</span>.registry.has(gw.provider)) {
+        <span class="kw">throw new</span> <span class="ty">Error</span>(<span class="str">`Duplicate payment gateway provider: ${gw.provider}`</span>);
+      }
       <span class="kw">this</span>.registry.set(gw.provider, gw);
     }
   }
 
   getGateway(provider: <span class="ty">PaymentProvider</span>) {
     <span class="kw">const</span> gw = <span class="kw">this</span>.registry.get(provider);
-    <span class="kw">if</span> (!gw) <span class="kw">throw new</span> <span class="ty">BadRequestException</span>(<span class="str">`Unsupported: ${provider}`</span>);
+    <span class="kw">if</span> (!gw) {
+      <span class="kw">throw new</span> <span class="ty">BadRequestException</span>(<span class="str">`Unsupported payment provider: ${provider}`</span>);
+    }
     <span class="kw">return</span> gw;
   }
 }</pre>
@@ -1034,7 +1039,7 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
         <div class="code-box forest code-dense frag">
           <div class="code-head">
             <span>AFTER · payment.service.ts</span>
-            <span class="code-tag" style="color:#6ee7b7;">~40 LOC · CLEAN</span>
+            <span class="code-tag" style="color:#6ee7b7;">~60 LOC · CLEAN</span>
           </div>
           <pre><span class="dec">@Injectable</span>()
 <span class="kw">export class</span> <span class="ty">PaymentService</span> {
@@ -1070,9 +1075,9 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
     <section class="slide" data-title="Live Demo: Mở rộng OCP & Unit Test"
       data-notes="Nói lý thuyết xong rồi, giờ mình chuyển sang VS Code chạy trực tiếp trên repo cho mọi người thấy nhé.
 
-[Thao tác Demo 1] Mình đang ở branch 02-after. Giả sử PM vừa yêu cầu thêm ZaloPay. Mình làm đúng 3 bước nhỏ: thêm enum ZALOPAY vào PaymentProvider, copy file demo-snippets/zalopay.gateway.ts vào src/payment/gateways/, và đăng ký ZaloPayGateway trong payment.module.ts. Mọi người xem git diff — PaymentService và PaymentGatewayFactory giữ nguyên 0 dòng thay đổi. Nếu ai thắc mắc sao vẫn sửa module và enum thì đây là điểm khai báo cấu hình (Composition Root), còn phần nghiệp vụ lõi và cơ chế điều phối hoàn toàn đóng với sự sửa đổi — đúng tinh thần Open/Closed thực tế.
+[Thao tác Demo 1] Mình đang ở branch 02-after. Giả sử PM vừa yêu cầu thêm ZaloPay. Mình làm đúng 3 bước nhỏ: thêm enum ZALOPAY vào PaymentProvider, copy file demo-snippets/zalopay.gateway.ts vào src/payment/gateways/, và đăng ký ZaloPayGateway trong payment.module.ts. Mọi người chạy git add -N . &amp;&amp; git diff --stat (để git hiện cả file mới copy) — PaymentService và PaymentGatewayFactory giữ nguyên 0 dòng thay đổi. Nếu ai thắc mắc sao vẫn sửa module và enum thì đây là điểm khai báo cấu hình (Composition Root), còn phần nghiệp vụ lõi và cơ chế điều phối hoàn toàn đóng với sự sửa đổi — đúng tinh thần Open/Closed thực tế.
 
-[Thao tác Demo 2] Tiếp theo mình chạy npm test. Nhờ đã đảo chiều phụ thuộc, mình chỉ cần nhét một fakeGateway vào PaymentGatewayFactory là test được ngay các case gian lận số tiền, thiếu đơn hàng hay webhook retry — không cần file .env, không gọi mạng, không mock Stripe SDK, chạy xong trong vài mili-giây.">
+[Thao tác Demo 2] Tiếp theo mình chạy pnpm test. Nhờ đã đảo chiều phụ thuộc, mình chỉ cần nhét một fakeGateway vào PaymentGatewayFactory là test được ngay các case gian lận số tiền, thiếu đơn hàng hay webhook retry — không cần file .env, không gọi mạng, không mock Stripe SDK, chạy xong trong vài mili-giây.">
       <div class="slide-header">
         <div class="header-top">
           <span class="eyebrow" style="color:var(--crimson)"><span class="eyebrow-bar" style="background:var(--crimson)"></span>04 · Live Demo</span>
@@ -1095,10 +1100,10 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
           </div>
           <div class="code-box forest frag" style="flex:1;">
             <div class="code-head">
-              <span id="diffLabel">terminal · git diff --stat</span>
+              <span id="diffLabel">terminal · git add -N . &amp;&amp; git diff --stat</span>
               <span class="code-tag" style="color:#6ee7b7;">OCP PASSED</span>
             </div>
-            <pre id="diffBody">$ git diff --stat
+            <pre id="diffBody">$ git add -N . &amp;&amp; git diff --stat
  contracts/payment-gateway.interface.ts |  1 +
  gateways/zalopay.gateway.ts            | 42 ++++++++
  payment.module.ts                      |  2 +
@@ -1108,12 +1113,12 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
           </div>
         </div>
 
-        <div class="code-box forest frag">
+        <div class="code-box forest code-dense frag">
           <div class="code-head">
             <span>src/payment/payment.service.spec.ts</span>
             <span class="code-tag" style="color:#6ee7b7;">DEMO 2 · VITEST (&lt;5ms)</span>
           </div>
-          <pre>it(<span class="str">'throws on webhook amount mismatch'</span>, <span class="kw">async</span> () =&gt; {
+          <pre>it(<span class="str">'throws BadRequestException when webhook amount mismatches order amount'</span>, <span class="kw">async</span> () =&gt; {
   <span class="kw">const</span> fakeGateway: <span class="ty">PaymentGatewayStrategy</span> = {
     provider: <span class="ty">PaymentProvider</span>.VNPAY,
     createPayment: vi.fn(),
@@ -1130,7 +1135,7 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
 
 <span class="hl-add">  <span class="kw">await</span> expect(</span>
 <span class="hl-add">    service.handleWebhook(<span class="ty">PaymentProvider</span>.VNPAY, {}),</span>
-<span class="hl-add">  ).rejects.toThrow(<span class="str">'Amount mismatch'</span>);</span>
+<span class="hl-add">  ).rejects.toThrow(<span class="kw">new</span> <span class="ty">BadRequestException</span>(<span class="str">'Amount mismatch'</span>));</span>
 });</pre>
         </div>
       </div>
@@ -1397,8 +1402,8 @@ Giờ đến phần Q&amp;A — mọi người cứ đặt câu hỏi thoải m�
 ];`;
       } else {
         btn.textContent = 'Xem payment.module.ts';
-        lbl.textContent = 'terminal · git diff --stat';
-        body.innerHTML = `$ git diff --stat
+        lbl.textContent = 'terminal · git add -N . && git diff --stat';
+        body.innerHTML = `$ git add -N . &amp;&amp; git diff --stat
  contracts/payment-gateway.interface.ts |  1 +
  gateways/zalopay.gateway.ts            | 42 ++++++++
  payment.module.ts                      |  2 +

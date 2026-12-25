@@ -17,7 +17,7 @@
 ### Slide 02 — Design Pattern là gì? 3 nhóm kinh điển (GoF) (2 phút)
 > Trước khi mở code, mình thống nhất nhanh một câu hỏi cơ bản: Design Pattern thực chất là gì?
 >
-> Nói ngắn gọn, nó là giải pháp mẫu có thể tái sử dụng cho những bài toán thiết kế lặp đi lặp lại. Nó **không phải** thư viện để `npm install`, cũng không phải đoạn code copy-paste — mà là bản thiết kế tư duy, và quan trọng hơn là **từ vựng chung** để anh em review PR hay thảo luận kiến trúc hiểu nhau ngay. Ví dụ chỉ cần nói "chỗ này tách Strategy với Adapter đi" là cả team hình dung được cấu trúc.
+> Nói ngắn gọn, nó là giải pháp mẫu có thể tái sử dụng cho những bài toán thiết kế lặp đi lặp lại. Nó **không phải** thư viện để `pnpm install`, cũng không phải đoạn code copy-paste — mà là bản thiết kế tư duy, và quan trọng hơn là **từ vựng chung** để anh em review PR hay thảo luận kiến trúc hiểu nhau ngay. Ví dụ chỉ cần nói "chỗ này tách Strategy với Adapter đi" là cả team hình dung được cấu trúc.
 >
 > Trong sách kinh điển *Gang of Four* có 23 pattern chia làm 3 nhóm lớn:
 > - **Creational (Khởi tạo):** giúp tách logic tạo object và từ khóa `new` khỏi nơi sử dụng — ví dụ Factory, Singleton, Builder. Hôm nay mình dùng **Factory kết hợp NestJS DI**.
@@ -43,7 +43,7 @@
 >
 > Công bằng mà nói, hồi Sprint 1 khi dự án chỉ có mỗi VNPay, viết như vậy hoàn toàn hợp lý — khoảng 35 dòng, chạy ngon, ship kịp deadline. Nhưng vấn đề bắt đầu lộ ra ở Sprint 4 khi khách đòi thêm ví MoMo, rồi Sprint 8 mở rộng thêm Stripe.
 >
-> Lúc này `PaymentService` phình lên gần 145 dòng. Mọi người để ý hai chỗ: thứ nhất là `new Stripe()` với `getOrThrow('STRIPE_SECRET_KEY')` nằm chết cứng trong constructor; thứ hai là hai khối `switch (provider)` dài ngoằng ở cả `createPayment` lẫn `handleWebhook`, trộn lẫn chuyện kiểm tra đơn hàng với chi tiết kỹ thuật của từng cổng. Khoan hãy nhắc tên pattern gì vội, mình thử khám bệnh xem đoạn code này đang có vấn đề gì trước đã.
+> Lúc này `PaymentService` phình lên gần 145 dòng. Mọi người để ý hai chỗ: thứ nhất là `new Stripe()` với `getOrThrow('STRIPE_SECRET_KEY')` nằm chết cứng trong constructor; thứ hai là hai khối `switch (provider)` dài ngoằng ở cả `createPayment` lẫn `handleWebhook`, trộn lẫn chuyện kiểm tra đơn hàng với chi tiết kỹ thuật của từng cổng. Khoan áp dụng vội mấy pattern vừa kể, mình thử khám bệnh xem đoạn code này đang có vấn đề gì trước đã.
 
 ### Slide 05 — Khám bệnh: 3 Code Smell, 3 nguyên lý SOLID vỡ (4 phút)
 > Nhìn kỹ lại đoạn code vừa rồi thì nó đang dính trọn 3 cái mùi kinh điển, tương ứng với 3 chữ cái trong SOLID:
@@ -87,7 +87,7 @@
 >
 > Nhiều bạn khi mới viết Factory hay rơi vào cái bẫy là chuyển `switch/case` từ Service sang Factory rồi gọi `new VnpayGateway(this.config)` ở trong đó. Làm vậy thì Factory lại phải nhận hộ hàng tá dependency như `ConfigService`, `HttpService`, `Logger`, mà thêm cổng mới vẫn phải sửa Factory.
 >
-> Ở đây mình đăng ký một Custom Provider với `Symbol('PAYMENT_GATEWAYS')` ngay trong `PaymentModule`. NestJS sẽ tự khởi tạo từng Gateway với đầy đủ dependency riêng của nó, gom thành một mảng rồi đẩy vào `PaymentGatewayFactory`. Factory đưa vào `Map` để tra cứu `O(1)`, đồng thời check trùng provider ngay lúc boot app để fail-fast nếu lỡ khai báo nhầm — sạch bóng `switch/case` lẫn `new`.
+> Ở đây mình đăng ký một Custom Provider với `Symbol('PAYMENT_GATEWAYS')` ngay trong `PaymentModule`. NestJS sẽ tự khởi tạo từng Gateway với đầy đủ dependency riêng của nó, gom thành một mảng rồi đẩy vào `PaymentGatewayFactory`. Factory đưa vào `Map` để tra cứu `O(1)`, đồng thời check trùng provider ngay lúc boot app để fail-fast nếu lỡ khai báo nhầm — sạch bóng `switch/case` lẫn `new` Gateway thủ công.
 
 ### Slide 10 — So sánh trực diện Before vs. After (2 phút)
 > Đặt hai bản cạnh nhau mọi người sẽ thấy sự khác biệt rất rõ.
@@ -102,9 +102,9 @@
 ### Slide 11 — Live Demo: Mở rộng OCP & Unit Test (5 phút)
 > Nói lý thuyết xong rồi, giờ mình chuyển sang VS Code chạy trực tiếp trên repo cho mọi người thấy nhé.
 >
-> **[Thao tác Demo 1]** Mình đang ở branch `02-after`. Giả sử PM vừa yêu cầu thêm ZaloPay. Mình làm đúng 3 bước nhỏ: thêm enum `ZALOPAY` vào `PaymentProvider`, copy file `demo-snippets/zalopay.gateway.ts` vào `src/payment/gateways/`, và đăng ký `ZaloPayGateway` trong `payment.module.ts`. Mọi người xem `git diff` — `PaymentService` và `PaymentGatewayFactory` giữ nguyên 0 dòng thay đổi. Nếu ai thắc mắc sao vẫn sửa module và enum thì đây là điểm khai báo cấu hình (Composition Root), còn phần nghiệp vụ lõi và cơ chế điều phối hoàn toàn đóng với sự sửa đổi — đúng tinh thần Open/Closed thực tế.
+> **[Thao tác Demo 1]** Mình đang ở branch `02-after`. Giả sử PM vừa yêu cầu thêm ZaloPay. Mình làm đúng 3 bước nhỏ: thêm enum `ZALOPAY` vào `PaymentProvider`, copy file `demo-snippets/zalopay.gateway.ts` vào `src/payment/gateways/`, và đăng ký `ZaloPayGateway` trong `payment.module.ts`. Mọi người chạy `git add -N . && git diff --stat` (để git hiện cả file mới copy) — `PaymentService` và `PaymentGatewayFactory` giữ nguyên 0 dòng thay đổi. Nếu ai thắc mắc sao vẫn sửa module và enum thì đây là điểm khai báo cấu hình (Composition Root), còn phần nghiệp vụ lõi và cơ chế điều phối hoàn toàn đóng với sự sửa đổi — đúng tinh thần Open/Closed thực tế.
 >
-> **[Thao tác Demo 2]** Tiếp theo mình chạy `npm test`. Nhờ đã đảo chiều phụ thuộc, mình chỉ cần nhét một `fakeGateway` vào `PaymentGatewayFactory` là test được ngay các case gian lận số tiền, thiếu đơn hàng hay webhook retry — không cần file `.env`, không gọi mạng, không mock Stripe SDK, chạy xong trong vài mili-giây.
+> **[Thao tác Demo 2]** Tiếp theo mình chạy `pnpm test`. Nhờ đã đảo chiều phụ thuộc, mình chỉ cần nhét một `fakeGateway` vào `PaymentGatewayFactory` là test được ngay các case gian lận số tiền, thiếu đơn hàng hay webhook retry — không cần file `.env`, không gọi mạng, không mock Stripe SDK, chạy xong trong vài mili-giây.
 
 ### Slide 12 — TypeScript / NestJS vs. Sách Head First (Java) (2 phút)
 > Một lưu ý nhỏ cho anh em nào đọc sách *Head First Design Patterns* hay *Refactoring.guru*: đa số ví dụ kinh điển được viết cho Java từ nhiều năm trước, nên khi mang sang TypeScript và NestJS mình cần giữ cái "ý đồ", đừng chép nguyên si sơ đồ class.
