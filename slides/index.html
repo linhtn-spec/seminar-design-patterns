@@ -139,6 +139,21 @@
     .grid-2-left { display: grid; grid-template-columns: 0.78fr 1.52fr; gap: 26px; flex: 1; min-height: 0; }
     .grid-2-right { display: grid; grid-template-columns: 1.38fr 0.92fr; gap: 26px; flex: 1; min-height: 0; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; flex: 1; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .flow-step {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--ink);
+      border-radius: 6px;
+      padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .flow-num {
+      font-family: var(--font-mono); font-size: clamp(12px, 0.96vw, 13.5px); font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .flow-title { font-size: clamp(16.5px, 1.32vw, 19px); font-weight: 750; color: var(--ink); line-height: 1.25; }
+    .flow-desc { font-size: clamp(14px, 1.12vw, 15.5px); color: var(--body); line-height: 1.42; }
 
     /* Typographic columns with thin dividers */
     .col-div { padding: 0 28px; border-left: 1px solid var(--rule); }
@@ -340,7 +355,7 @@
 
     @media (max-width: 1024px) {
       .slide { padding: 28px 24px 72px; }
-      .grid-2, .grid-2-left, .grid-2-right, .grid-3, .cover-mid { grid-template-columns: 1fr; }
+      .grid-2, .grid-2-left, .grid-2-right, .grid-3, .grid-4, .cover-mid { grid-template-columns: 1fr; }
       .col-div, .agenda-list { border-left: none; padding: 14px 0; border-top: 1px solid var(--rule); }
       .controls { left: 24px; right: 24px; }
     }
@@ -355,9 +370,9 @@
     <section class="slide active" data-title="Từ Code Smell đến Design Pattern"
       data-notes="Chào mọi người, mình là Vương An Khang. Hôm nay rất vui được đại diện nhóm chia sẻ với team một chủ đề nghe thì có vẻ kinh điển nhưng đi làm ngày nào cũng đụng: Design Pattern trong NestJS.
 
-Mình nói trước một chút về cách tiếp cận hôm nay: chúng ta sẽ không ngồi học thuộc 23 pattern từ sách, vì thật ra đọc xong rất nhanh quên mà bê máy móc vào code còn dễ bị over-engineer. Thay vào đó, mình sẽ đi ngược từ một bài toán cực kỳ thực tế là tích hợp nhiều cổng thanh toán — bắt đầu từ đoạn code 'có mùi', xem nó đang làm mình khổ ở chỗ nào, rồi live-refactor từng bước một.
+Mình nói trước một chút về cách tiếp cận hôm nay: chúng ta sẽ không ngồi học thuộc 23 pattern từ sách, vì thật ra đọc xong rất nhanh quên mà bê máy móc vào code còn dễ bị over-engineer. Trước khi đi vào code, mình sẽ dành vài phút điểm nhanh Design Pattern là gì, có 3 nhóm chính nào và cách áp dụng thực tế ra sao. Sau đó mình áp thẳng vào một bài toán quen thuộc là tích hợp nhiều cổng thanh toán — soi code 'có mùi', rồi live-refactor từng bước một.
 
-Mọi người cứ thoải mái ngắt lời hỏi giữa chừng nếu có chỗ nào muốn thảo luận nhé. Giờ mình đi thẳng vào bài toán luôn.">
+Mọi người cứ thoải mái ngắt lời hỏi giữa chừng nếu có chỗ nào muốn thảo luận nhé. Giờ mình đi vào phần tổng quan trước.">
       <div class="edge-bar"></div>
       <div class="cover-wrap">
         <div class="cover-top">
@@ -374,10 +389,10 @@ Mọi người cứ thoải mái ngắt lời hỏi giữa chừng nếu có ch�
           </div>
           <div class="agenda-list">
             <div class="presenter-label" style="margin-bottom:2px;">Nội dung chính</div>
-            <div class="agenda-row"><span>01</span> Bài toán &amp; Code Smell</div>
-            <div class="agenda-row"><span>02</span> Refactor 3 lớp Pattern</div>
-            <div class="agenda-row"><span>03</span> Before / After &amp; Live Demo</div>
-            <div class="agenda-row"><span>04</span> Trade-offs &amp; Q&amp;A</div>
+            <div class="agenda-row"><span>01</span> Tổng quan Design Pattern</div>
+            <div class="agenda-row"><span>02</span> Bài toán &amp; Code Smell</div>
+            <div class="agenda-row"><span>03</span> Refactor 3 lớp Pattern</div>
+            <div class="agenda-row"><span>04</span> Before / After, Demo &amp; Trade-offs</div>
           </div>
         </div>
 
@@ -401,17 +416,151 @@ Mọi người cứ thoải mái ngắt lời hỏi giữa chừng nếu có ch�
       </div>
     </section>
 
-    <!-- ==================== SLIDE 2: CODE BEFORE ==================== -->
+    <!-- ==================== SLIDE 2: WHAT IS A DESIGN PATTERN ==================== -->
+    <section class="slide" data-title="Design Pattern là gì? 3 nhóm GoF"
+      data-notes="Trước khi mở code, mình thống nhất nhanh một câu hỏi cơ bản: Design Pattern thực chất là gì?
+
+Nói ngắn gọn, nó là giải pháp mẫu có thể tái sử dụng cho những bài toán thiết kế lặp đi lặp lại. Nó KHÔNG phải thư viện để npm install, cũng không phải đoạn code copy-paste — mà là bản thiết kế tư duy, và quan trọng hơn là từ vựng chung để anh em review PR hay thảo luận kiến trúc hiểu nhau ngay. Ví dụ chỉ cần nói 'chỗ này tách Strategy với Adapter đi' là cả team hình dung được cấu trúc.
+
+Trong sách kinh điển Gang of Four có 23 pattern chia làm 3 nhóm lớn:
+- Creational (Khởi tạo): giúp tách logic tạo object và từ khóa new khỏi nơi sử dụng — ví dụ Factory, Singleton, Builder. Hôm nay mình dùng Factory kết hợp NestJS DI.
+- Structural (Cấu trúc): giải quyết chuyện lắp ghép các class hoặc hệ thống khác giao diện — ví dụ Adapter, Decorator, Facade. Hôm nay mình dùng Adapter để chuẩn hóa webhook.
+- Behavioral (Hành vi): đóng gói và thay đổi thuật toán/hành vi linh hoạt lúc chạy — ví dụ Strategy, Observer, Chain of Responsibility. Hôm nay mình dùng Strategy để tách mỗi cổng thành một class.
+
+Nhớ một ý nữa: nguyên lý thiết kế như SOLID luôn đi trước; Design Pattern chỉ là cách cụ thể hóa nguyên lý đó.">
+      <div class="slide-header">
+        <div class="header-top">
+          <span class="eyebrow" style="color:var(--ink)"><span class="eyebrow-bar" style="background:var(--ink)"></span>01 · Tổng quan</span>
+          <span class="slide-idx">02 / 14</span>
+        </div>
+        <h2>Design Pattern là gì? 3 nhóm kinh điển (GoF)</h2>
+      </div>
+      <div class="content" style="justify-content:space-between;">
+        <div class="callout ink frag">
+          <strong>Design Pattern</strong> là giải pháp mẫu có thể tái sử dụng cho bài toán thiết kế lặp đi lặp lại — <strong>KHÔNG phải</strong> thư viện hay code copy-paste, mà là <em>bản thiết kế tư duy &amp; từ vựng chung</em> cho cả team.
+        </div>
+
+        <div class="grid-3">
+          <div class="col-div frag">
+            <div style="margin-bottom:16px;">
+              <div style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--ochre); letter-spacing:0.08em; margin-bottom:4px;">CREATIONAL</div>
+              <div style="font-size:22px; font-weight:750; color:var(--ink);">Khởi tạo đối tượng</div>
+            </div>
+            <ul class="ed-list ochre">
+              <li><strong>Mục tiêu:</strong> Tách logic <code>new</code> khỏi nơi sử dụng.</li>
+              <li><strong>Ví dụ GoF:</strong> Factory, Singleton, Builder.</li>
+              <li><strong>Hôm nay:</strong> <strong>Factory + NestJS DI</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="col-div frag">
+            <div style="margin-bottom:16px;">
+              <div style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--forest); letter-spacing:0.08em; margin-bottom:4px;">STRUCTURAL</div>
+              <div style="font-size:22px; font-weight:750; color:var(--ink);">Lắp ghép cấu trúc</div>
+            </div>
+            <ul class="ed-list forest">
+              <li><strong>Mục tiêu:</strong> Kết nối các interface lệch nhau.</li>
+              <li><strong>Ví dụ GoF:</strong> Adapter, Decorator, Facade.</li>
+              <li><strong>Hôm nay:</strong> <strong>Adapter</strong> (chuẩn hóa webhook).</li>
+            </ul>
+          </div>
+
+          <div class="col-div frag">
+            <div style="margin-bottom:16px;">
+              <div style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--cobalt); letter-spacing:0.08em; margin-bottom:4px;">BEHAVIORAL</div>
+              <div style="font-size:22px; font-weight:750; color:var(--ink);">Hành vi &amp; tương tác</div>
+            </div>
+            <ul class="ed-list cobalt">
+              <li><strong>Mục tiêu:</strong> Đóng gói thuật toán linh hoạt lúc runtime.</li>
+              <li><strong>Ví dụ GoF:</strong> Strategy, Observer, Chain.</li>
+              <li><strong>Hôm nay:</strong> <strong>Strategy</strong> (mỗi cổng 1 class).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout cobalt frag" style="font-size:clamp(15.5px, 1.25vw, 18px);">
+          <strong>Lưu ý:</strong> Nguyên lý thiết kế (SOLID, <em>&ldquo;Encapsulate what varies&rdquo;</em>) luôn đi trước — Design Pattern là cách cụ thể hóa nguyên lý đó.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: HOW TO APPLY DESIGN PATTERNS ==================== -->
+    <section class="slide" data-title="Cách áp dụng Design Pattern thực chiến"
+      data-notes="Vậy khi đi làm, mình áp dụng Design Pattern thế nào để không bị over-engineer? Mình thường đi đúng 4 bước theo chiều từ vấn đề đến giải pháp:
+
+Một — Nhận diện vấn đề (Code Smell thật): thấy đau rõ ràng rồi mới nghĩ đến pattern, ví dụ switch/case phình to, sửa 1 chỗ hỏng nhiều chỗ, hoặc rất khó viết Unit Test.
+Hai — Gọi tên nguyên lý: hỏi xem đoạn code đang vi phạm SRP, OCP hay DIP để hiểu gốc rễ vì sao nó cứng.
+Ba — Chọn pattern vừa đủ: map đúng nỗi đau sang đúng pattern, tuyệt đối không cố nhét đủ 23 pattern.
+Bốn — Thích nghi với stack: trong TypeScript và NestJS, mình giữ ý đồ của pattern rồi tận dụng interface, Record&lt;K, V&gt; và DI Container thay vì chép nguyên si sơ đồ class kiểu Java.
+
+Ở bên dưới mình tóm nhanh hai thái độ đối lập: tránh học thuộc 23 pattern rồi đi tìm chỗ nhét hay tạo abstraction quá sớm; hãy bắt đầu từ code đơn giản và chỉ tách khi thấy dấu hiệu lặp hoặc khó mở rộng rõ ràng. Giờ mình áp dụng đúng 4 bước này vào bài toán Payment Gateway — bắt đầu từ Bước 1, soi đoạn code 01-before.">
+      <div class="slide-header">
+        <div class="header-top">
+          <span class="eyebrow" style="color:var(--cobalt)"><span class="eyebrow-bar" style="background:var(--cobalt)"></span>01 · Tổng quan</span>
+          <span class="slide-idx">03 / 14</span>
+        </div>
+        <h2>Áp dụng Design Pattern thế nào cho thực chiến?</h2>
+      </div>
+      <div class="content" style="justify-content:space-between;">
+        <div class="grid-4 frag">
+          <div class="flow-step" style="border-top-color:var(--crimson);">
+            <div class="flow-num" style="color:var(--crimson);">01 · VẤN ĐỀ</div>
+            <div class="flow-title">Nhận diện Code Smell</div>
+            <div class="flow-desc">Thấy đau thật: <code>switch/case</code> dài, sửa 1 hỏng nhiều, khó test.</div>
+          </div>
+          <div class="flow-step" style="border-top-color:var(--ochre);">
+            <div class="flow-num" style="color:var(--ochre);">02 · NGUYÊN LÝ</div>
+            <div class="flow-title">Gọi tên SOLID</div>
+            <div class="flow-desc">Vi phạm SRP, OCP hay DIP? Hiểu <em>tại sao</em> code bị cứng.</div>
+          </div>
+          <div class="flow-step" style="border-top-color:var(--cobalt);">
+            <div class="flow-num" style="color:var(--cobalt);">03 · LỰA CHỌN</div>
+            <div class="flow-title">Chọn pattern vừa đủ</div>
+            <div class="flow-desc">Map đúng nỗi đau → đúng pattern (không cố nhét 23 pattern).</div>
+          </div>
+          <div class="flow-step" style="border-top-color:var(--forest);">
+            <div class="flow-num" style="color:var(--forest);">04 · THÍCH NGHI</div>
+            <div class="flow-title">Khớp TS &amp; NestJS</div>
+            <div class="flow-desc">Giữ <strong>ý đồ</strong>, tận dụng DI, <code>interface</code>, <code>Record&lt;K, V&gt;</code>.</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:start;">
+          <div class="frag" style="padding-right:18px;">
+            <div class="presenter-label" style="color:var(--crimson); margin-bottom:12px;">Nên tránh</div>
+            <ul class="ed-list" style="gap:10px;">
+              <li style="font-size:clamp(15.5px, 1.28vw, 18px);">Học thuộc 23 pattern rồi <strong>cố tìm chỗ nhét</strong>.</li>
+              <li style="font-size:clamp(15.5px, 1.28vw, 18px);"><strong>Abstraction quá sớm</strong> cho hàm 20 dòng đơn giản.</li>
+              <li style="font-size:clamp(15.5px, 1.28vw, 18px);">Bê nguyên sơ đồ class kiểu Java sang TypeScript.</li>
+            </ul>
+          </div>
+          <div class="frag" style="border-left:1px solid var(--rule); padding-left:28px;">
+            <div class="presenter-label" style="color:var(--forest); margin-bottom:12px;">Thực chiến</div>
+            <ul class="ed-list forest" style="gap:10px;">
+              <li style="font-size:clamp(15.5px, 1.28vw, 18px);">Bắt đầu đơn giản — <strong>thấy đau thật</strong> rồi mới rút pattern.</li>
+              <li style="font-size:clamp(15.5px, 1.28vw, 18px);">Dùng tên pattern làm <strong>ngôn ngữ chung</strong> khi review PR.</li>
+              <li style="font-size:clamp(15.5px, 1.28vw, 18px);">Chỉ tách khi thấy dấu hiệu lặp hoặc khó mở rộng rõ ràng.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout ink frag" style="font-size:clamp(15.5px, 1.28vw, 18.5px);">
+          <strong>Áp dụng ngay:</strong> Đi đúng 4 bước này với bài toán thực tế <strong>Payment Gateway</strong> — bắt đầu từ Bước 1 (soi code <code>01-before</code>).
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: CODE BEFORE ==================== -->
     <section class="slide" data-title="Bài toán thực tế: Code Before"
-      data-notes="Mọi người nhìn thử đoạn code này nhé. Mình cá là ai làm backend rồi cũng từng gặp, thậm chí từng tự tay viết kiểu này.
+      data-notes="Áp dụng đúng Bước 1 vừa rồi, mọi người nhìn thử đoạn code này nhé. Mình cá là ai làm backend rồi cũng từng gặp, thậm chí từng tự tay viết kiểu này.
 
 Công bằng mà nói, hồi Sprint 1 khi dự án chỉ có mỗi VNPay, viết như vậy hoàn toàn hợp lý — khoảng 35 dòng, chạy ngon, ship kịp deadline. Nhưng vấn đề bắt đầu lộ ra ở Sprint 4 khi khách đòi thêm ví MoMo, rồi Sprint 8 mở rộng thêm Stripe.
 
 Lúc này PaymentService phình lên gần 145 dòng. Mọi người để ý hai chỗ: thứ nhất là new Stripe() với getOrThrow('STRIPE_SECRET_KEY') nằm chết cứng trong constructor; thứ hai là hai khối switch (provider) dài ngoằng ở cả createPayment lẫn handleWebhook, trộn lẫn chuyện kiểm tra đơn hàng với chi tiết kỹ thuật của từng cổng. Khoan hãy nhắc tên pattern gì vội, mình thử khám bệnh xem đoạn code này đang có vấn đề gì trước đã.">
       <div class="slide-header">
         <div class="header-top">
-          <span class="eyebrow" style="color:var(--crimson)"><span class="eyebrow-bar" style="background:var(--crimson)"></span>01 · Đặt vấn đề</span>
-          <span class="slide-idx">02 / 12</span>
+          <span class="eyebrow" style="color:var(--crimson)"><span class="eyebrow-bar" style="background:var(--crimson)"></span>02 · Đặt vấn đề</span>
+          <span class="slide-idx">04 / 14</span>
         </div>
         <h2>Bài toán thực tế: Tích hợp đa cổng thanh toán</h2>
       </div>
@@ -470,7 +619,7 @@ Lúc này PaymentService phình lên gần 145 dòng. Mọi người để ý ha
       </div>
     </section>
 
-    <!-- ==================== SLIDE 3: CODE SMELL & SOLID ==================== -->
+    <!-- ==================== SLIDE 5: CODE SMELL & SOLID ==================== -->
     <section class="slide" data-title="Khám bệnh: Code Smell & SOLID"
       data-notes="Nhìn kỹ lại đoạn code vừa rồi thì nó đang dính trọn 3 cái mùi kinh điển, tương ứng với 3 chữ cái trong SOLID:
 
@@ -483,8 +632,8 @@ Và đau nhất khi làm thực tế là chữ D — Dependency Inversion. Nghi�
 Mọi người thử nghĩ xem, nếu ngày mai PM giao thêm ZaloPay vào file này, chỗ nào làm mọi người run tay nhất? [Dừng ~15 giây nghe tương tác] ... Đúng rồi, sửa chung một file đang chạy tiền thật rất dễ dính bug chéo.">
       <div class="slide-header">
         <div class="header-top">
-          <span class="eyebrow" style="color:var(--ochre)"><span class="eyebrow-bar" style="background:var(--ochre)"></span>01 · Khám bệnh</span>
-          <span class="slide-idx">03 / 12</span>
+          <span class="eyebrow" style="color:var(--ochre)"><span class="eyebrow-bar" style="background:var(--ochre)"></span>02 · Khám bệnh</span>
+          <span class="slide-idx">05 / 14</span>
         </div>
         <h2>3 Code Smell, 3 nguyên lý SOLID đang vỡ</h2>
       </div>
@@ -539,7 +688,7 @@ Mọi người thử nghĩ xem, nếu ngày mai PM giao thêm ZaloPay vào file 
       </div>
     </section>
 
-    <!-- ==================== SLIDE 4: ARCHITECTURE ==================== -->
+    <!-- ==================== SLIDE 6: ARCHITECTURE ==================== -->
     <section class="slide" data-title="Bản đồ Refactor — 3 mảnh ghép"
       data-notes="Trước khi mở code chi tiết, mình nhìn qua bức tranh tổng thể sau refactor một chút nhé.
 
@@ -551,8 +700,8 @@ Mình chỉ dùng đúng 3 mảnh ghép, mỗi cái giải quyết một nỗi �
 Mọi người chú ý chiều mũi tên: PaymentService chỉ nói chuyện với interface PaymentGatewayStrategy thông qua PaymentGatewayFactory, hoàn toàn không biết bên dưới đang dùng cổng nào. Giờ mình bóc từng lớp một.">
       <div class="slide-header">
         <div class="header-top">
-          <span class="eyebrow" style="color:var(--cobalt)"><span class="eyebrow-bar" style="background:var(--cobalt)"></span>02 · Bản đồ Refactor</span>
-          <span class="slide-idx">04 / 12</span>
+          <span class="eyebrow" style="color:var(--cobalt)"><span class="eyebrow-bar" style="background:var(--cobalt)"></span>03 · Bản đồ Refactor</span>
+          <span class="slide-idx">06 / 14</span>
         </div>
         <h2>Kiến trúc mới: 3 mảnh ghép vừa đủ</h2>
       </div>
@@ -637,7 +786,7 @@ Mọi người chú ý chiều mũi tên: PaymentService chỉ nói chuyện v�
       </div>
     </section>
 
-    <!-- ==================== SLIDE 5: STEP 1 - STRATEGY ==================== -->
+    <!-- ==================== SLIDE 7: STEP 1 - STRATEGY ==================== -->
     <section class="slide" data-title="Bước 1 — Strategy Pattern"
       data-notes="Bước đầu tiên là dựng lên một bản hợp đồng chung — PaymentGatewayStrategy.
 
@@ -646,8 +795,8 @@ Mọi người nhớ câu kinh điển trong Head First Design Patterns: 'Encaps
 Có một chi tiết nhỏ nhưng rất hữu dụng ở dòng readonly provider: mình để mỗi Gateway tự khai báo nó phục vụ cổng nào, lát nữa sang bước Factory mọi người sẽ thấy nhờ dòng này mà mình xóa luôn được cả switch/case trong Factory.">
       <div class="slide-header">
         <div class="header-top">
-          <span class="eyebrow" style="color:var(--cobalt)"><span class="eyebrow-bar" style="background:var(--cobalt)"></span>02 · Bước 1 — Strategy</span>
-          <span class="slide-idx">05 / 12</span>
+          <span class="eyebrow" style="color:var(--cobalt)"><span class="eyebrow-bar" style="background:var(--cobalt)"></span>03 · Bước 1 — Strategy</span>
+          <span class="slide-idx">07 / 14</span>
         </div>
         <h2>Đóng gói phần hay thay đổi vào chung một Contract</h2>
       </div>
@@ -688,7 +837,7 @@ Có một chi tiết nhỏ nhưng rất hữu dụng ở dòng readonly provider
       </div>
     </section>
 
-    <!-- ==================== SLIDE 6: STEP 2 - ADAPTER ==================== -->
+    <!-- ==================== SLIDE 8: STEP 2 - ADAPTER ==================== -->
     <section class="slide" data-title="Bước 2 — Adapter Pattern"
       data-notes="Chỗ này mình muốn dừng lại kỹ hơn một chút vì đi làm mọi người rất hay nhầm giữa Strategy và Adapter.
 
@@ -699,8 +848,8 @@ Cách nhớ dễ nhất để phân biệt hai pattern này: Strategy trả lờ
 Lưu ý thực tế khi lên production: bản demo này giản lược bước verify chữ ký webhook để tập trung vào Pattern; ngoài đời thật bước kiểm tra HMAC (VNPay/MoMo) hoặc stripe-signature từ rawBody và headers sẽ nằm ngay đầu hàm parseWebhook hoặc tách thành Webhook Guard trước khi tin vào payload.">
       <div class="slide-header">
         <div class="header-top">
-          <span class="eyebrow" style="color:var(--forest)"><span class="eyebrow-bar" style="background:var(--forest)"></span>02 · Bước 2 — Adapter</span>
-          <span class="slide-idx">06 / 12</span>
+          <span class="eyebrow" style="color:var(--forest)"><span class="eyebrow-bar" style="background:var(--forest)"></span>03 · Bước 2 — Adapter</span>
+          <span class="slide-idx">08 / 14</span>
         </div>
         <h2>Chuẩn hóa dữ liệu webhook lệch pha</h2>
       </div>
@@ -756,7 +905,7 @@ parseWebhook(raw: <span class="ty">Record</span>&lt;<span class="ty">string</spa
       </div>
     </section>
 
-    <!-- ==================== SLIDE 7: STEP 3 - FACTORY + DI ==================== -->
+    <!-- ==================== SLIDE 9: STEP 3 - FACTORY + DI ==================== -->
     <section class="slide" data-title="Bước 3 — Factory + NestJS DI"
       data-notes="Đây là phần thể hiện rõ nhất giá trị của NestJS Dependency Injection, thay vì chỉ dùng @Injectable() mặc định.
 
@@ -765,8 +914,8 @@ Nhiều bạn khi mới viết Factory hay rơi vào cái bẫy là chuyển swi
 Ở đây mình đăng ký một Custom Provider với Symbol('PAYMENT_GATEWAYS') ngay trong PaymentModule. NestJS sẽ tự khởi tạo từng Gateway với đầy đủ dependency riêng của nó, gom thành một mảng rồi đẩy vào PaymentGatewayFactory. Factory đưa vào Map để tra cứu O(1), đồng thời check trùng provider ngay lúc boot app để fail-fast nếu lỡ khai báo nhầm — sạch bóng switch/case lẫn new.">
       <div class="slide-header">
         <div class="header-top">
-          <span class="eyebrow" style="color:var(--ochre)"><span class="eyebrow-bar" style="background:var(--ochre)"></span>02 · Bước 3 — Factory + NestJS DI</span>
-          <span class="slide-idx">07 / 12</span>
+          <span class="eyebrow" style="color:var(--ochre)"><span class="eyebrow-bar" style="background:var(--ochre)"></span>03 · Bước 3 — Factory + NestJS DI</span>
+          <span class="slide-idx">09 / 14</span>
         </div>
         <h2>Lắp ráp động bằng Custom Provider, loại bỏ từ khóa <code>new</code></h2>
       </div>
@@ -834,7 +983,7 @@ Nhiều bạn khi mới viết Factory hay rơi vào cái bẫy là chuyển swi
       </div>
     </section>
 
-    <!-- ==================== SLIDE 8: BEFORE VS AFTER ==================== -->
+    <!-- ==================== SLIDE 10: BEFORE VS AFTER ==================== -->
     <section class="slide" data-title="So sánh Before vs. After"
       data-notes="Đặt hai bản cạnh nhau mọi người sẽ thấy sự khác biệt rất rõ.
 
@@ -846,8 +995,8 @@ Ba — tìm đơn hàng: không thấy thì báo NotFound, đã PAID rồi thì 
 Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn là logic chống gian lận số tiền và chống trùng webhook giờ chỉ nằm duy nhất một chỗ, áp dụng đồng nhất cho mọi cổng hiện tại lẫn tương lai.">
       <div class="slide-header">
         <div class="header-top">
-          <span class="eyebrow" style="color:var(--forest)"><span class="eyebrow-bar" style="background:var(--forest)"></span>03 · So sánh trực diện</span>
-          <span class="slide-idx">08 / 12</span>
+          <span class="eyebrow" style="color:var(--forest)"><span class="eyebrow-bar" style="background:var(--forest)"></span>04 · So sánh trực diện</span>
+          <span class="slide-idx">10 / 14</span>
         </div>
         <h2><code>PaymentService</code>: Trước và sau khi refactor</h2>
       </div>
@@ -913,7 +1062,7 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
       </div>
     </section>
 
-    <!-- ==================== SLIDE 9: LIVE DEMO ==================== -->
+    <!-- ==================== SLIDE 11: LIVE DEMO ==================== -->
     <section class="slide" data-title="Live Demo: Mở rộng OCP & Unit Test"
       data-notes="Nói lý thuyết xong rồi, giờ mình chuyển sang VS Code chạy trực tiếp trên repo cho mọi người thấy nhé.
 
@@ -922,8 +1071,8 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
 [Thao tác Demo 2] Tiếp theo mình chạy npm test. Nhờ đã đảo chiều phụ thuộc, mình chỉ cần nhét một fakeGateway vào PaymentGatewayFactory là test được ngay các case gian lận số tiền, thiếu đơn hàng hay webhook retry — không cần file .env, không gọi mạng, không mock Stripe SDK, chạy xong trong vài mili-giây.">
       <div class="slide-header">
         <div class="header-top">
-          <span class="eyebrow" style="color:var(--crimson)"><span class="eyebrow-bar" style="background:var(--crimson)"></span>03 · Live Demo</span>
-          <span class="slide-idx">09 / 12</span>
+          <span class="eyebrow" style="color:var(--crimson)"><span class="eyebrow-bar" style="background:var(--crimson)"></span>04 · Live Demo</span>
+          <span class="slide-idx">11 / 14</span>
         </div>
         <h2>Kiểm chứng thực tế: Mở rộng OCP &amp; Unit Test</h2>
       </div>
@@ -983,15 +1132,15 @@ Không còn bóng dáng của VNPay, MoMo hay Stripe nữa. Quan trọng hơn l�
       </div>
     </section>
 
-    <!-- ==================== SLIDE 10: TS VS HEAD FIRST ==================== -->
+    <!-- ==================== SLIDE 12: TS VS HEAD FIRST ==================== -->
     <section class="slide" data-title="TypeScript vs. Head First (Java)"
       data-notes="Một lưu ý nhỏ cho anh em nào đọc sách Head First Design Patterns hay Refactoring.guru: đa số ví dụ kinh điển được viết cho Java từ nhiều năm trước, nên khi mang sang TypeScript và NestJS mình cần giữ cái 'ý đồ', đừng chép nguyên si sơ đồ class.
 
 Ví dụ dễ thấy nhất: nếu bạn chỉ có 3 kiểu format ngày tháng hoặc tính giảm giá ngắn 2–3 dòng, đừng đẻ ra 3 class + 1 Factory + 1 Interface. Trong TypeScript, chỉ cần một object Record&lt;Type, Function&gt; đã là Strategy Pattern rồi, gọn hơn rất nhiều.">
       <div class="slide-header">
         <div class="header-top">
-          <span class="eyebrow" style="color:var(--cobalt)"><span class="eyebrow-bar" style="background:var(--cobalt)"></span>04 · Thực chiến TypeScript</span>
-          <span class="slide-idx">10 / 12</span>
+          <span class="eyebrow" style="color:var(--cobalt)"><span class="eyebrow-bar" style="background:var(--cobalt)"></span>05 · Thực chiến TypeScript</span>
+          <span class="slide-idx">12 / 14</span>
         </div>
         <h2>TypeScript &amp; NestJS khác sách Head First (Java) thế nào?</h2>
       </div>
@@ -1030,7 +1179,7 @@ Ví dụ dễ thấy nhất: nếu bạn chỉ có 3 kiểu format ngày tháng 
       </div>
     </section>
 
-    <!-- ==================== SLIDE 11: TRADE-OFFS ==================== -->
+    <!-- ==================== SLIDE 13: TRADE-OFFS ==================== -->
     <section class="slide" data-title="Trade-offs: Khi nào KHÔNG nên dùng?"
       data-notes="Trước khi kết thúc, mình muốn dành một slide để nói thật về mặt trái — vì không có giải pháp kiến trúc nào miễn phí cả.
 
@@ -1039,8 +1188,8 @@ Sau khi refactor, số lượng file tăng lên gấp 3–4 lần. Với bạn m
 Vậy nên quy tắc thực dụng mình hay áp dụng là 'Rule of Three': nếu sản phẩm của bạn chỉ gắn chết với đúng một cổng thanh toán và không có kế hoạch mở rộng, hãy cứ viết đơn giản nhất có thể. Chỉ rút Design Pattern ra dùng khi nỗi đau thực sự xuất hiện. Nhớ một câu thôi: code dễ đọc, dễ sửa và dễ xóa luôn đáng giá hơn code cố nhét nhiều pattern.">
       <div class="slide-header">
         <div class="header-top">
-          <span class="eyebrow" style="color:var(--crimson)"><span class="eyebrow-bar" style="background:var(--crimson)"></span>04 · Trade-offs</span>
-          <span class="slide-idx">11 / 12</span>
+          <span class="eyebrow" style="color:var(--crimson)"><span class="eyebrow-bar" style="background:var(--crimson)"></span>05 · Trade-offs</span>
+          <span class="slide-idx">13 / 14</span>
         </div>
         <h2>Khi nào KHÔNG nên dùng Design Pattern?</h2>
       </div>
@@ -1070,7 +1219,7 @@ Vậy nên quy tắc thực dụng mình hay áp dụng là 'Rule of Three': n�
       </div>
     </section>
 
-    <!-- ==================== SLIDE 12: THANK YOU & Q&A ==================== -->
+    <!-- ==================== SLIDE 14: THANK YOU & Q&A ==================== -->
     <section class="slide" data-title="Cảm ơn & Q&A"
       data-notes="Đó là toàn bộ hành trình từ một hàm switch/case rối rắm sang một thiết kế gọn gàng, dễ mở rộng và dễ viết test hơn trong NestJS.
 
@@ -1080,7 +1229,7 @@ Giờ đến phần Q&amp;A — mọi người cứ đặt câu hỏi thoải m�
       <div class="edge-bar"></div>
       <div class="cover-wrap">
         <div class="cover-top">
-          <span style="color:var(--muted);">12 / 12 &nbsp;·&nbsp; KẾT THÚC</span>
+          <span style="color:var(--muted);">14 / 14 &nbsp;·&nbsp; KẾT THÚC</span>
           <span style="color:var(--muted);">DESIGN PATTERNS IN NESTJS</span>
         </div>
 
@@ -1124,7 +1273,7 @@ Giờ đến phần Q&amp;A — mọi người cứ đặt câu hỏi thoải m�
   <!-- Overview Modal -->
   <div class="overview-modal" id="overviewModal">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--rule); padding-bottom:16px;">
-      <h2 style="font-size:22px;">Tổng quan 12 Slides</h2>
+      <h2 style="font-size:22px;">Tổng quan 14 Slides</h2>
       <button class="btn-subtle" onclick="toggleOverview()">Đóng (Esc)</button>
     </div>
     <div class="ov-grid" id="ovGrid"></div>
@@ -1135,7 +1284,7 @@ Giờ đến phần Q&amp;A — mọi người cứ đặt câu hỏi thoải m�
     <div>
       <span>VƯƠNG AN KHANG · THÁI NGỌC LINH</span>
       &nbsp;·&nbsp;
-      <span id="counter">01 / 12</span>
+      <span id="counter">01 / 14</span>
       &nbsp;·&nbsp;
       <span>Phím tắt: ← → · Space · S (Lời thoại) · O (Tổng quan) · F (Full)</span>
     </div>

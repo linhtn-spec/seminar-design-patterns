@@ -1,4 +1,4 @@
-// Live Demo Slide 9 (chứng minh OCP):
+// Live Demo Slide 11 (chứng minh OCP):
 // 1. Thêm ZALOPAY = 'ZALOPAY' vào enum PaymentProvider trong contracts/payment-gateway.interface.ts
 // 2. Copy file này vào src/payment/gateways/zalopay.gateway.ts
 // 3. Đăng ký ZaloPayGateway vào mảng GATEWAY_PROVIDERS trong payment.module.ts
