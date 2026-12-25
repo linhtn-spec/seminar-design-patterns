@@ -23,8 +23,8 @@ git checkout 02-after
 
 ## Slide & Kịch bản thuyết trình
 
-* **`slides/index.html`**: Bộ 12 slide web tối giản chạy offline trên trình duyệt. Nhấn `S` để mở lời thoại kèm đồng hồ bấm giờ (click đồng hồ để reset `00:00`), `O` để xem tổng quan, `F` để phóng toàn màn hình; tự lưu vị trí slide qua URL hash (`#1`–`#12`).
-* **`slides/nestjs-payment-patterns-seminar.pptx`**: Bản PowerPoint 12 slide (16:9) cùng thiết kế và đầy đủ Speaker Notes ở từng slide.
+* **`slides/index.html`**: Bộ 14 slide web tối giản chạy offline trên trình duyệt. Nhấn `S` để mở lời thoại kèm đồng hồ bấm giờ (click đồng hồ để reset `00:00`), `O` để xem tổng quan, `F` để phóng toàn màn hình; tự lưu vị trí slide qua URL hash (`#1`–`#14`).
+* **`slides/nestjs-payment-patterns-seminar.pptx`**: Bản PowerPoint 14 slide (16:9) cùng thiết kế và đầy đủ Speaker Notes ở từng slide.
 * **`SPEAKER_SCRIPT.md`**: Toàn văn lời thoại chi tiết theo từng slide để đọc nhanh trên VS Code hoặc in ra chuẩn bị trước giờ lên sóng.
 
 ## Cài đặt & Chạy Demo
@@ -38,7 +38,7 @@ npm run build
 npm test
 ```
 
-### Live Demo Slide 9 (Thêm ZaloPay không đụng vào `PaymentService`)
+### Live Demo Slide 11 (Thêm ZaloPay không đụng vào `PaymentService`)
 1. Thêm `ZALOPAY = 'ZALOPAY'` vào enum `PaymentProvider` trong `src/payment/contracts/payment-gateway.interface.ts`.
 2. Copy `demo-snippets/zalopay.gateway.ts` vào `src/payment/gateways/zalopay.gateway.ts`.
 3. Đăng ký `ZaloPayGateway` vào mảng `GATEWAY_PROVIDERS` trong `src/payment/payment.module.ts`.
