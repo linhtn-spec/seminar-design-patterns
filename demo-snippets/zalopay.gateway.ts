@@ -2,7 +2,7 @@
 // 1. Thêm ZALOPAY = 'ZALOPAY' vào enum PaymentProvider trong contracts/payment-gateway.interface.ts
 // 2. Copy file này vào src/payment/gateways/zalopay.gateway.ts
 // 3. Đăng ký ZaloPayGateway vào mảng GATEWAY_PROVIDERS trong payment.module.ts
-// 4. Mở terminal chạy: git diff --stat  ->  PaymentService & PaymentGatewayFactory: 0 dòng thay đổi
+// 4. Mở terminal chạy: git add -N . && git diff --stat  ->  PaymentService & PaymentGatewayFactory: 0 dòng thay đổi
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as crypto from 'crypto';
