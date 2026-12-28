@@ -131,7 +131,7 @@
 ### Slide 16 — Demo 2: Unit Test cô lập với Vitest (<5ms) (2.5 phút)
 > [Thao tác Demo 2] Tiếp theo mình chạy pnpm test. Nhờ đã đảo chiều phụ thuộc, mình chỉ cần nhét một fakeGateway vào PaymentGatewayFactory là test được ngay các case gian lận số tiền, thiếu đơn hàng hay webhook retry — không cần file .env, không gọi mạng, không mock Stripe SDK, chạy xong trong vài mili-giây.
 >
-> (Mở full file src/payment/payment.service.spec.ts trên IDE để xem cả 5 test case.)
+> (Mở full file src/payment/payment.service.spec.ts trên IDE để xem đủ 6 test case.)
 
 ### Slide 17 — TypeScript/NestJS khác Java cổ điển ra sao? (2 phút)
 > Một lưu ý nhỏ cho anh em nào đọc sách Head First Design Patterns hay Refactoring.guru: đa số ví dụ kinh điển được viết cho Java từ nhiều năm trước, nên khi mang sang TypeScript và NestJS mình cần giữ cái 'ý đồ', đừng chép nguyên si sơ đồ class.

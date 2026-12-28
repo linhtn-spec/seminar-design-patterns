@@ -875,7 +875,7 @@ Lưu ý Idempotency khi lên production: check `order.status === &#x27;PAID&#x27
 
     <section class="slide" data-title="Demo 2: Unit Test cô lập với Vitest (&lt;5ms)" data-notes="[Thao tác Demo 2] Tiếp theo mình chạy pnpm test. Nhờ đã đảo chiều phụ thuộc, mình chỉ cần nhét một fakeGateway vào PaymentGatewayFactory là test được ngay các case gian lận số tiền, thiếu đơn hàng hay webhook retry — không cần file .env, không gọi mạng, không mock Stripe SDK, chạy xong trong vài mili-giây.
 
-(Mở full file src/payment/payment.service.spec.ts trên IDE để xem cả 5 test case.)">
+(Mở full file src/payment/payment.service.spec.ts trên IDE để xem đủ 6 test case.)">
       <div class="slide-header">
         <div class="header-top">
           <span class="eyebrow" style="color:var(--forest)"><span class="eyebrow-bar" style="background:var(--forest)"></span>04 · LIVE DEMO 2</span>
