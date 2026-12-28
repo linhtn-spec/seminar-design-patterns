@@ -26,7 +26,7 @@ export interface PaymentGatewayStrategy {
   // Mỗi gateway tự khai báo danh tính để Factory đăng ký vào Map không cần switch/case
   readonly provider: PaymentProvider;
   createPayment(input: CreatePaymentInput): Promise<CreatePaymentResult>;
-  parseWebhook(rawPayload: Record<string, any>): NormalizedWebhookResult;
+  parseWebhook(rawPayload: Record<string, unknown>): NormalizedWebhookResult;
 }
 
 // Token dùng để gom tất cả Gateway qua NestJS DI

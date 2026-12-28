@@ -43,11 +43,13 @@ export class StripeGateway implements PaymentGatewayStrategy {
     return { paymentUrl: session.url! };
   }
 
-  parseWebhook(raw: Record<string, any>): NormalizedWebhookResult {
-    const session = raw.data?.object ?? {};
+  parseWebhook(raw: Record<string, unknown>): NormalizedWebhookResult {
+    const data = raw.data as { object?: Record<string, unknown> } | undefined;
+    const session = data?.object ?? {};
+    const metadata = session.metadata as { orderId?: unknown } | undefined;
     return {
       isSuccess: raw.type === 'checkout.session.completed',
-      orderId: String(session.metadata?.orderId ?? ''),
+      orderId: String(metadata?.orderId ?? ''),
       amount: Number(session.amount_total ?? 0),
       transactionId: String(session.payment_intent ?? ''),
     };

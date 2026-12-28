@@ -32,7 +32,7 @@ export class PaymentService {
 
   async handleWebhook(
     provider: PaymentProvider,
-    rawPayload: Record<string, any>,
+    rawPayload: Record<string, unknown>,
   ): Promise<{ ok: boolean }> {
     const gateway = this.gatewayFactory.getGateway(provider);
     const result = gateway.parseWebhook(rawPayload);

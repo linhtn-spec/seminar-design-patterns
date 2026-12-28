@@ -1,4 +1,4 @@
-// Live Demo Slide 11 (chứng minh OCP):
+// Live Demo Slide 15 (chứng minh OCP):
 // 1. Thêm ZALOPAY = 'ZALOPAY' vào enum PaymentProvider trong contracts/payment-gateway.interface.ts
 // 2. Copy file này vào src/payment/gateways/zalopay.gateway.ts
 // 3. Đăng ký ZaloPayGateway vào mảng GATEWAY_PROVIDERS trong payment.module.ts
@@ -31,7 +31,7 @@ export class ZaloPayGateway implements PaymentGatewayStrategy {
     };
   }
 
-  parseWebhook(raw: Record<string, any>): NormalizedWebhookResult {
+  parseWebhook(raw: Record<string, unknown>): NormalizedWebhookResult {
     return {
       isSuccess: raw.return_code === 1,
       orderId: String(raw.app_trans_id ?? ''),

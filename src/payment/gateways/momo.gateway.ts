@@ -38,7 +38,7 @@ export class MomoGateway implements PaymentGatewayStrategy {
     return { paymentUrl: data.payUrl };
   }
 
-  parseWebhook(raw: Record<string, any>): NormalizedWebhookResult {
+  parseWebhook(raw: Record<string, unknown>): NormalizedWebhookResult {
     return {
       isSuccess: raw.resultCode === 0,
       orderId: String(raw.orderId ?? ''),

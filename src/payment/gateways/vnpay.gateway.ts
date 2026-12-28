@@ -37,7 +37,7 @@ export class VnpayGateway implements PaymentGatewayStrategy {
   }
 
   // Đóng vai Adapter: dịch payload thô của VNPay về chuẩn nội bộ
-  parseWebhook(raw: Record<string, any>): NormalizedWebhookResult {
+  parseWebhook(raw: Record<string, unknown>): NormalizedWebhookResult {
     return {
       isSuccess: raw.vnp_ResponseCode === '00',
       orderId: String(raw.vnp_TxnRef ?? ''),
