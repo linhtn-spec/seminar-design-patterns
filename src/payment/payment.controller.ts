@@ -22,7 +22,7 @@ export class PaymentController {
   @Post('webhook/:provider')
   handleWebhook(
     @Param('provider') provider: string,
-    @Body() payload: Record<string, any>,
+    @Body() payload: Record<string, unknown>,
   ) {
     return this.paymentService.handleWebhook(
       provider.toUpperCase() as PaymentProvider,

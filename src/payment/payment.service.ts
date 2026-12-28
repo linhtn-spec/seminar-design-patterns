@@ -103,7 +103,7 @@ export class PaymentService {
 
   async handleWebhook(
     provider: PaymentProvider,
-    payload: Record<string, any>,
+    payload: Record<string, unknown>,
   ): Promise<{ ok: boolean }> {
     // Khối switch thứ 2: nghiệp vụ đối soát tiền bị copy-paste ở cả 3 nhánh và phụ thuộc format đối tác
     switch (provider) {
@@ -130,12 +130,14 @@ export class PaymentService {
 
       case 'STRIPE': {
         if (payload.type !== 'checkout.session.completed') return { ok: false };
-        const session = payload.data?.object ?? {};
-        const order = await this.orderRepo.findById(String(session.metadata?.orderId));
+        const data = payload.data as { object?: Record<string, unknown> } | undefined;
+        const session = data?.object ?? {};
+        const metadata = session.metadata as { orderId?: unknown } | undefined;
+        const order = await this.orderRepo.findById(String(metadata?.orderId ?? ''));
         if (!order || order.amount !== Number(session.amount_total)) {
           throw new BadRequestException('Amount mismatch');
         }
-        await this.orderRepo.markAsPaid(order.id, String(session.payment_intent));
+        await this.orderRepo.markAsPaid(order.id, String(session.payment_intent ?? ''));
         return { ok: true };
       }
 
