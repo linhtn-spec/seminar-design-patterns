@@ -53,9 +53,10 @@
       display: flex; flex-direction: column;
       opacity: 0; pointer-events: none;
       transform: translateX(24px);
-      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), padding-bottom 0.25s ease;
       overflow-y: auto;
     }
+    body.cc-visible .slide { padding-bottom: 126px; }
     .slide.prev { transform: translateX(-24px); }
     .slide.active { opacity: 1; pointer-events: auto; transform: translateX(0); }
 
@@ -319,6 +320,37 @@
     }
     .cue-pill.show { display: inline-block; }
 
+    /* ── Cinema-clean Subtitle Overlay (synced with VOICEOVER_SCRIPT.md) ── */
+    .subtitle-bar {
+      position: fixed; left: 50%; bottom: 54px; z-index: 92;
+      transform: translate(-50%, 10px);
+      max-width: min(820px, calc(100vw - 96px));
+      padding: 10px 22px;
+      border-radius: 10px;
+      background: rgba(22, 22, 21, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+      color: #f7f6f2;
+      font-family: var(--font-sans);
+      font-size: clamp(15px, 1.32vw, 18.5px);
+      font-weight: 600;
+      line-height: 1.42;
+      text-align: center;
+      white-space: pre-line;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+    .subtitle-bar.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    body.notes-open .subtitle-bar {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
     .controls {
       position: fixed; bottom: 10px; left: 64px; right: 64px; z-index: 90;
       display: flex; align-items: center; justify-content: space-between;
@@ -354,10 +386,12 @@
     .ov-item:hover, .ov-item.current { border-color: var(--crimson); }
 
     @media (prefers-reduced-motion: reduce) {
-      [data-cue], .slide, .progress-fill, .notes-drawer { transition: none !important; }
+      [data-cue], .slide, .progress-fill, .notes-drawer, .subtitle-bar { transition: none !important; }
     }
     @media (max-width: 1024px) {
       .slide { padding: 24px 20px 76px; }
+      body.cc-visible .slide { padding-bottom: 132px; }
+      .subtitle-bar { max-width: calc(100vw - 32px); bottom: 58px; font-size: 14.5px; padding: 8px 14px; }
       .grid-2, .grid-2-after, .grid-2-right, .grid-3, .grid-4, .timeline-track, .cover-foot { grid-template-columns: 1fr; }
       .timeline-track::before { display: none; }
       .col-div { border-left: none; padding: 14px 0; border-top: 1px solid var(--rule); }
@@ -1145,6 +1179,9 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
 
   </main>
 
+  <!-- Synced Subtitle Overlay -->
+  <div class="subtitle-bar" id="subtitleBar" role="region" aria-label="Phụ đề" aria-live="polite"></div>
+
   <aside class="notes-drawer" id="notesDrawer">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-family:var(--font-mono); font-size:11px;">
       <span style="color:#93c5fd; font-weight:700; letter-spacing:0.06em;">SPEAKER SCRIPT · NHẤN [S] ĐỂ ẨN/HIỆN</span>
@@ -1162,16 +1199,17 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
   </div>
 
   <footer class="controls">
-    <div style="display:flex; align-items:center; gap:8px;">
+    <div style="display:flex; align-items:center; gap:8px; min-width:0; white-space:nowrap;">
       <span>VƯƠNG AN KHANG · THÁI NGỌC LINH</span> ·
       <span id="counter">01 / 19</span>
       <span class="cue-pill" id="cuePill"></span> ·
-      <span>← → · Space · H (Highlight) · S (Notes) · O (Grid) · F (Full)</span>
+      <span>← → · Space · H · C · S · O · F</span>
     </div>
-    <div class="ctrl-group">
+    <div class="ctrl-group" style="flex-shrink:0;">
       <button class="ctrl-btn" onclick="prevStep()">← Prev</button>
       <button class="ctrl-btn" onclick="nextStep()">Next →</button>
       <button class="ctrl-btn on" id="hlBtn" onclick="toggleHighlight()">Spotlight (H)</button>
+      <button class="ctrl-btn on" id="ccBtn" onclick="toggleSubtitles()">CC (C)</button>
       <button class="ctrl-btn" onclick="toggleNotes()">Notes (S)</button>
       <button class="ctrl-btn" onclick="toggleOverview()">Grid (O)</button>
       <button class="ctrl-btn" onclick="toggleFull()">Full (F)</button>
@@ -1180,10 +1218,11 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
 
   <script>
     const slides = Array.from(document.querySelectorAll('.slide'));
-    const CUE_MAP = {"1": [{"id": "s01_hook", "targets": ["s01_title"], "effect": "overview"}, {"id": "s01_intro", "targets": ["s01_meta"], "effect": "spotlight"}, {"id": "s01_goal", "targets": ["s01_title"], "effect": "spotlight"}], "2": [{"id": "s02_agenda", "targets": ["s02_agenda"], "effect": "spotlight"}, {"id": "s02_repo", "targets": ["s02_repo"], "effect": "spotlight"}], "3": [{"id": "s03_def", "targets": ["s03_def"], "effect": "spotlight"}, {"id": "s03_c", "targets": ["s03_c"], "effect": "spotlight"}, {"id": "s03_s", "targets": ["s03_s"], "effect": "spotlight"}, {"id": "s03_b", "targets": ["s03_b"], "effect": "spotlight"}, {"id": "s03_solid", "targets": ["s03_solid"], "effect": "spotlight"}], "4": [{"id": "s04_step1", "targets": ["s04_step1"], "effect": "spotlight"}, {"id": "s04_step2", "targets": ["s04_step2"], "effect": "spotlight"}, {"id": "s04_step3", "targets": ["s04_step3"], "effect": "spotlight"}, {"id": "s04_step4", "targets": ["s04_step4"], "effect": "spotlight"}, {"id": "s04_compare", "targets": ["s04_compare"], "effect": "spotlight"}], "5": [{"id": "s05_sp1", "targets": ["s05_sp1"], "effect": "spotlight"}, {"id": "s05_sp4", "targets": ["s05_sp4"], "effect": "spotlight"}, {"id": "s05_sp8", "targets": ["s05_sp8"], "effect": "spotlight"}, {"id": "s05_next", "targets": ["s05_next"], "effect": "spotlight"}, {"id": "s05_total", "targets": ["s05_total"], "effect": "spotlight"}], "6": [{"id": "s06_stripe", "targets": ["s06_stripe"], "effect": "spotlight"}, {"id": "s06_sw1", "targets": ["s06_sw1"], "effect": "spotlight"}, {"id": "s06_sw2", "targets": ["s06_sw2"], "effect": "spotlight"}], "7": [{"id": "s07_s", "targets": ["s07_s"], "effect": "spotlight"}, {"id": "s07_o", "targets": ["s07_o"], "effect": "spotlight"}, {"id": "s07_d", "targets": ["s07_d"], "effect": "spotlight"}, {"id": "s07_q", "targets": ["s07_q"], "effect": "spotlight"}], "8": [{"id": "s08_service", "targets": ["s08_service"], "effect": "spotlight"}, {"id": "s08_factory", "targets": ["s08_factory"], "effect": "spotlight"}, {"id": "s08_strategy", "targets": ["s08_strategy"], "effect": "spotlight"}, {"id": "s08_gateways", "targets": ["s08_gateways"], "effect": "spotlight"}, {"id": "s08_caps", "targets": ["s08_caps"], "effect": "spotlight"}], "9": [{"id": "s09_quote", "targets": ["s09_quote"], "effect": "spotlight"}, {"id": "s09_iface", "targets": ["s09_iface"], "effect": "spotlight"}, {"id": "s09_provider", "targets": ["s09_provider"], "effect": "spotlight"}, {"id": "s09_unknown", "targets": ["s09_unknown"], "effect": "spotlight"}], "10": [{"id": "s10_ok", "targets": ["s10_ok"], "effect": "spotlight"}, {"id": "s10_amount", "targets": ["s10_amount"], "effect": "spotlight"}, {"id": "s10_diff", "targets": ["s10_diff"], "effect": "spotlight"}], "11": [{"id": "s11_dto", "targets": ["s11_dto"], "effect": "spotlight"}, {"id": "s11_hmac", "targets": ["s11_hmac"], "effect": "spotlight"}, {"id": "s11_map", "targets": ["s11_map"], "effect": "spotlight"}, {"id": "s11_prod", "targets": ["s11_prod"], "effect": "spotlight"}], "12": [{"id": "s12_ctor", "targets": ["s12_ctor"], "effect": "spotlight"}, {"id": "s12_get", "targets": ["s12_get"], "effect": "spotlight"}, {"id": "s12_note", "targets": ["s12_note"], "effect": "spotlight"}], "13": [{"id": "s13_list", "targets": ["s13_list"], "effect": "spotlight"}, {"id": "s13_token", "targets": ["s13_token"], "effect": "spotlight"}, {"id": "s13_rule", "targets": ["s13_rule"], "effect": "spotlight"}], "14": [{"id": "s14_before", "targets": ["s14_before"], "effect": "spotlight"}, {"id": "s14_after_gw", "targets": ["s14_after_gw"], "effect": "spotlight"}, {"id": "s14_after_wh", "targets": ["s14_after_wh"], "effect": "spotlight"}, {"id": "s14_idem", "targets": ["s14_idem"], "effect": "spotlight"}, {"id": "s14_pay", "targets": ["s14_pay"], "effect": "spotlight"}], "15": [{"id": "s15_steps", "targets": ["s15_steps"], "effect": "spotlight"}, {"id": "s15_diff", "targets": ["s15_diff"], "effect": "spotlight"}, {"id": "s15_zero", "targets": ["s15_zero"], "effect": "spotlight"}, {"id": "s15_ocp", "targets": ["s15_ocp"], "effect": "spotlight"}], "16": [{"id": "s16_fake", "targets": ["s16_fake"], "effect": "spotlight"}, {"id": "s16_wire", "targets": ["s16_wire"], "effect": "spotlight"}, {"id": "s16_assert", "targets": ["s16_assert"], "effect": "spotlight"}, {"id": "s16_note", "targets": ["s16_note"], "effect": "spotlight"}], "17": [{"id": "s17_types", "targets": ["s17_types"], "effect": "spotlight"}, {"id": "s17_small", "targets": ["s17_small"], "effect": "spotlight"}, {"id": "s17_adapter", "targets": ["s17_adapter"], "effect": "spotlight"}], "18": [{"id": "s18_cost", "targets": ["s18_cost"], "effect": "spotlight"}, {"id": "s18_rule", "targets": ["s18_rule"], "effect": "spotlight"}, {"id": "s18_quote", "targets": ["s18_quote"], "effect": "spotlight"}], "19": [{"id": "s19_title", "targets": ["s19_title"], "effect": "spotlight"}, {"id": "s19_qa", "targets": ["s19_qa"], "effect": "spotlight"}, {"id": "s19_meta", "targets": ["s19_meta"], "effect": "spotlight"}]};
+    const CUE_MAP = {"1": [{"id": "s01_hook", "targets": ["s01_title"], "effect": "overview", "sub": "Đã bao giờ sửa 1 cổng thanh toán\nmà lỡ làm hỏng cổng khác chưa?"}, {"id": "s01_intro", "targets": ["s01_meta"], "effect": "spotlight", "sub": "Em là Thái Linh — cùng Khang chia sẻ:\n\"Từ Code Smell đến Design Pattern\""}, {"id": "s01_goal", "targets": ["s01_title"], "effect": "spotlight", "sub": "Không học thuộc 23 pattern từ sách:\nsoi code có mùi → refactor → live demo."}], "2": [{"id": "s02_agenda", "targets": ["s02_agenda"], "effect": "spotlight", "sub": "5 phần · 38 phút nội dung\n+ 7–12 phút mở đầu & Q&A (45–50 phút)"}, {"id": "s02_repo", "targets": ["s02_repo"], "effect": "spotlight", "sub": "Repo: branch 01-before → 02-after\nNestJS 12 · TypeScript · Vitest"}], "3": [{"id": "s03_def", "targets": ["s03_def"], "effect": "spotlight", "sub": "Design Pattern = giải pháp mẫu tái sử dụng.\nKhông phải thư viện — là ngôn ngữ chung."}, {"id": "s03_c", "targets": ["s03_c"], "effect": "spotlight", "sub": "C · Creational (Khởi tạo)\nHôm nay: Factory + DI"}, {"id": "s03_s", "targets": ["s03_s"], "effect": "spotlight", "sub": "S · Structural (Cấu trúc)\nHôm nay: Adapter"}, {"id": "s03_b", "targets": ["s03_b"], "effect": "spotlight", "sub": "B · Behavioral (Hành vi)\nHôm nay: Strategy"}, {"id": "s03_solid", "targets": ["s03_solid"], "effect": "spotlight", "sub": "Nguyên lý (SOLID) đi trước\n— Pattern là cách cụ thể hóa."}], "4": [{"id": "s04_step1", "targets": ["s04_step1"], "effect": "spotlight", "sub": "01 · Vấn đề: Code Smell\nĐau thật rồi mới tách."}, {"id": "s04_step2", "targets": ["s04_step2"], "effect": "spotlight", "sub": "02 · Nguyên lý: SOLID\nSRP · OCP · DIP"}, {"id": "s04_step3", "targets": ["s04_step3"], "effect": "spotlight", "sub": "03 · Lựa chọn: Pattern vừa đủ\nĐúng nỗi đau."}, {"id": "s04_step4", "targets": ["s04_step4"], "effect": "spotlight", "sub": "04 · Thích nghi: TS & NestJS\nTận dụng DI & interface."}, {"id": "s04_compare", "targets": ["s04_compare"], "effect": "spotlight", "sub": "Tránh abstraction sớm.\nÁp dụng ngay với Payment Gateway (01-before)."}], "5": [{"id": "s05_sp1", "targets": ["s05_sp1"], "effect": "spotlight", "sub": "Sprint 1 · Chỉ VNPay\n~35 dòng, ship nhanh."}, {"id": "s05_sp4", "targets": ["s05_sp4"], "effect": "spotlight", "sub": "Sprint 4 · Thêm MoMo\nBắt đầu switch/case."}, {"id": "s05_sp8", "targets": ["s05_sp8"], "effect": "spotlight", "sub": "Sprint 8 · Thêm Stripe\nnew Stripe() nằm cứng trong service."}, {"id": "s05_next", "targets": ["s05_next"], "effect": "spotlight", "sub": "Ngày mai · Thêm ZaloPay?\nSửa nhiều chỗ ở file cũ."}, {"id": "s05_total", "targets": ["s05_total"], "effect": "spotlight", "sub": "Từ 35 dòng → 148 dòng\ntrong 1 file PaymentService."}], "6": [{"id": "s06_stripe", "targets": ["s06_stripe"], "effect": "spotlight", "sub": "new Stripe(getOrThrow(...)) trong constructor\n→ thiếu .env là app không boot nổi."}, {"id": "s06_sw1", "targets": ["s06_sw1"], "effect": "spotlight", "sub": "switch (provider) #1 ở createPayment:\ntrộn check đơn + ký hash + gọi SDK."}, {"id": "s06_sw2", "targets": ["s06_sw2"], "effect": "spotlight", "sub": "switch (provider) #2 ở handleWebhook:\nlặp đối soát ở cả 3 nhánh."}], "7": [{"id": "s07_s", "targets": ["s07_s"], "effect": "spotlight", "sub": "S · SRP vỡ (Divergent Change)\nQuá nhiều lý do để sửa cùng 1 file."}, {"id": "s07_o", "targets": ["s07_o"], "effect": "spotlight", "sub": "O · OCP vỡ (Switch Statements)\nThêm cổng mới phải sửa code cũ."}, {"id": "s07_d", "targets": ["s07_d"], "effect": "spotlight", "sub": "D · DIP vỡ (Tight Coupling)\nTest tiền phải mock cả Stripe & .env."}, {"id": "s07_q", "targets": ["s07_q"], "effect": "spotlight", "sub": "Mai thêm ZaloPay & test Amount mismatch,\nbạn ngại sửa chỗ nào nhất?"}], "8": [{"id": "s08_service", "targets": ["s08_service"], "effect": "spotlight", "sub": "PaymentService (DOMAIN)\n0 switch · 0 SDK."}, {"id": "s08_factory", "targets": ["s08_factory"], "effect": "spotlight", "sub": "PaymentGatewayFactory + NestJS DI\nMap · getGateway(p) O(1)."}, {"id": "s08_strategy", "targets": ["s08_strategy"], "effect": "spotlight", "sub": "PaymentGatewayStrategy\n+ createPayment()  + parseWebhook()"}, {"id": "s08_gateways", "targets": ["s08_gateways"], "effect": "spotlight", "sub": "VnpayGateway · MomoGateway · StripeGateway\n(mỗi cổng 1 class độc lập)."}, {"id": "s08_caps", "targets": ["s08_caps"], "effect": "spotlight", "sub": "Strategy · Adapter · Factory + DI\n— vừa đủ, không thêm tầng thừa."}], "9": [{"id": "s09_quote", "targets": ["s09_quote"], "effect": "spotlight", "sub": "“Encapsulate what varies.”\n— Head First Design Patterns"}, {"id": "s09_iface", "targets": ["s09_iface"], "effect": "spotlight", "sub": "PaymentGatewayStrategy:\ncreatePayment() & parseWebhook()."}, {"id": "s09_provider", "targets": ["s09_provider"], "effect": "spotlight", "sub": "readonly provider: PaymentProvider\n→ giúp Factory tự nạp vào Map."}, {"id": "s09_unknown", "targets": ["s09_unknown"], "effect": "spotlight", "sub": "Dùng Record<string, unknown> thay any;\nproduction nên validate qua Zod / type guard."}], "10": [{"id": "s10_ok", "targets": ["s10_ok"], "effect": "spotlight", "sub": "OK: VNPay '00' | MoMo resultCode === 0\nStripe checkout.session.completed"}, {"id": "s10_amount", "targets": ["s10_amount"], "effect": "spotlight", "sub": "VNPay: vnp_Amount / 100 (100k → 10M)\nStripe: VND zero-decimal; USD phải / 100."}, {"id": "s10_diff", "targets": ["s10_diff"], "effect": "spotlight", "sub": "Strategy: chọn thuật toán lúc runtime.\nAdapter: dịch payload về DTO nội bộ."}], "11": [{"id": "s11_dto", "targets": ["s11_dto"], "effect": "spotlight", "sub": "Gộp Strategy + Adapter vào VnpayGateway,\ntrả về NormalizedWebhookResult."}, {"id": "s11_hmac", "targets": ["s11_hmac"], "effect": "spotlight", "sub": "Verify chữ ký đầu hàm / Guard:\nVNPay SHA512 · MoMo/ZaloPay SHA256 · Stripe rawBody."}, {"id": "s11_map", "targets": ["s11_map"], "effect": "spotlight", "sub": "Chặn quy ước vnp_Amount * 100\nngay trong Adapter."}, {"id": "s11_prod", "targets": ["s11_prod"], "effect": "spotlight", "sub": "Production: verify chữ ký + validate unknown\nqua DTO / Zod."}], "12": [{"id": "s12_ctor", "targets": ["s12_ctor"], "effect": "spotlight", "sub": "Nhận mảng Gateway từ DI → nạp Map.\nFail-fast nếu trùng provider lúc boot app."}, {"id": "s12_get", "targets": ["s12_get"], "effect": "spotlight", "sub": "getGateway(provider): tra cứu O(1).\nThiếu cổng → BadRequestException."}, {"id": "s12_note", "targets": ["s12_note"], "effect": "spotlight", "sub": "O(1) · Fail-fast · Không tự new Gateway."}], "13": [{"id": "s13_list", "targets": ["s13_list"], "effect": "spotlight", "sub": "GATEWAY_PROVIDERS =\n[VnpayGateway, MomoGateway, StripeGateway]"}, {"id": "s13_token", "targets": ["s13_token"], "effect": "spotlight", "sub": "Custom Provider với Symbol(PAYMENT_GATEWAYS)\n→ NestJS DI tự gom mảng inject vào Factory."}, {"id": "s13_rule", "targets": ["s13_rule"], "effect": "spotlight", "sub": "Tránh: new Gateway() trong Factory.\nNên: Symbol Token → DI tự inject."}], "14": [{"id": "s14_before", "targets": ["s14_before"], "effect": "spotlight", "sub": "BEFORE: 148 LOC  →  AFTER: 59 LOC\n(giảm ~60%, 0 switch-case)."}, {"id": "s14_after_gw", "targets": ["s14_after_gw"], "effect": "spotlight", "sub": "createPayment: tìm đơn → getGateway()\n→ ủy quyền tạo payment."}, {"id": "s14_after_wh", "targets": ["s14_after_wh"], "effect": "spotlight", "sub": "handleWebhook: parseWebhook() →\nfail thì dừng · thiếu đơn báo NotFound."}, {"id": "s14_idem", "targets": ["s14_idem"], "effect": "spotlight", "sub": "order.status === 'PAID' → bỏ qua.\nProduction: atomic DB update / unique constraint."}, {"id": "s14_pay", "targets": ["s14_pay"], "effect": "spotlight", "sub": "Đối soát amount !== res.amount →\nAmount mismatch · khớp mới markAsPaid()."}], "15": [{"id": "s15_steps", "targets": ["s15_steps"], "effect": "spotlight", "sub": "Thêm ZaloPay trong 3 bước:\n1. Enum · 2. Copy file · 3. Đăng ký Module."}, {"id": "s15_diff", "targets": ["s15_diff"], "effect": "spotlight", "sub": "git add -N . && git diff --stat:\n+1 enum · 42 dòng file mới · +2 module."}, {"id": "s15_zero", "targets": ["s15_zero"], "effect": "spotlight", "sub": "PaymentService        → 0 lines changed\nPaymentGatewayFactory → 0 lines changed"}, {"id": "s15_ocp", "targets": ["s15_ocp"], "effect": "spotlight", "sub": "OCP: 0 dòng business logic bị sửa\n— chỉ đăng ký ở composition root."}], "16": [{"id": "s16_fake", "targets": ["s16_fake"], "effect": "spotlight", "sub": "Tạo fakeGateway giả lập gian lận:\nđơn 100.000đ nhưng webhook báo 50.000đ."}, {"id": "s16_wire", "targets": ["s16_wire"], "effect": "spotlight", "sub": "new PaymentGatewayFactory([fakeGateway])\n→ new PaymentService(factory, orderRepo)"}, {"id": "s16_assert", "targets": ["s16_assert"], "effect": "spotlight", "sub": "expect(handleWebhook(...))\n.rejects.toThrow('Amount mismatch')"}, {"id": "s16_note", "targets": ["s16_note"], "effect": "spotlight", "sub": "Không .env · Không mạng · Không Stripe SDK\nMỗi test <5ms (chạy bằng pnpm test)."}], "17": [{"id": "s17_types", "targets": ["s17_types"], "effect": "spotlight", "sub": "TypeScript/NestJS: 1 interface nhẹ,\nDI Container + Symbol Token thay vì new."}, {"id": "s17_small", "targets": ["s17_small"], "effect": "spotlight", "sub": "Strategy nhỏ → chỉ cần object map\nRecord<Key, Fn> là đủ."}, {"id": "s17_adapter", "targets": ["s17_adapter"], "effect": "spotlight", "sub": "Adapter: gộp gọn vào 1 class Gateway."}], "18": [{"id": "s18_cost", "targets": ["s18_cost"], "effect": "spotlight", "sub": "Tăng ~3× số file code (3 → 8, chưa kể test).\nCmd+Click chỉ nhảy tới interface."}, {"id": "s18_rule", "targets": ["s18_rule"], "effect": "spotlight", "sub": "Rule of Three: tách khi có ≥ 3 biến thể.\n1 cổng cố định → giữ đơn giản."}, {"id": "s18_quote", "targets": ["s18_quote"], "effect": "spotlight", "sub": "“Code dễ đọc và dễ xóa quan trọng hơn\ncode nhồi nhiều Design Pattern.”"}], "19": [{"id": "s19_title", "targets": ["s19_title"], "effect": "spotlight", "sub": "3 điều mang về: Rule of Three ·\nPattern vừa đủ · Test không phụ thuộc SDK."}, {"id": "s19_qa", "targets": ["s19_qa"], "effect": "spotlight", "sub": "Gợi mở Q&A: 2 cổng khác nghiệp vụ hoàn tiền?\nVerify chữ ký ở Guard hay đầu parseWebhook?"}, {"id": "s19_meta", "targets": ["s19_meta"], "effect": "spotlight", "sub": "Repo: 01-before → 02-after\nNestJS 12 · TypeScript · Vitest"}]};
     let current = 0;
-    let cueIdx = -1; // -1 = full slide crisp (no dim)
+    let cueIdx = -1; // -1 = full slide crisp (no dim, no subtitle)
     let highlightEnabled = true;
+    let ccEnabled = true;
     let startTs = Date.now();
     let showModule = false;
 
@@ -1198,20 +1237,35 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
       });
     }
 
+    function applySubtitle(cue) {
+      const bar = document.getElementById('subtitleBar');
+      const notesOpen = document.getElementById('notesDrawer').classList.contains('open');
+      if (!ccEnabled || !cue || !cue.sub || notesOpen) {
+        bar.classList.remove('show');
+        document.body.classList.remove('cc-visible');
+        return;
+      }
+      bar.textContent = cue.sub;
+      bar.classList.add('show');
+      document.body.classList.add('cc-visible');
+    }
+
     function applyCue() {
       slides.forEach((s) => clearCues(s));
       const pill = document.getElementById('cuePill');
       const list = cuesForSlide(current);
-      if (!highlightEnabled || cueIdx < 0 || cueIdx >= list.length) {
+      if (cueIdx < 0 || cueIdx >= list.length) {
         pill.classList.remove('show');
         pill.textContent = '';
+        applySubtitle(null);
         return;
       }
       const s = slides[current];
       const cue = list[cueIdx];
       pill.textContent = `${cue.id} (${cueIdx + 1}/${list.length})`;
       pill.classList.add('show');
-      if (cue.effect === 'overview') return;
+      applySubtitle(cue);
+      if (!highlightEnabled || cue.effect === 'overview') return;
       s.classList.add('has-cue');
       cue.targets.forEach((tid) => {
         s.querySelectorAll(`[data-cue="${tid}"]`).forEach((node) => {
@@ -1253,7 +1307,7 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
       applyCue();
       if (updateHash) {
         const list = cuesForSlide(current);
-        const targetHash = (highlightEnabled && cueIdx >= 0 && list[cueIdx])
+        const targetHash = (cueIdx >= 0 && list[cueIdx])
           ? `#${current + 1}:${list[cueIdx].id}`
           : `#${current + 1}`;
         if (window.location.hash !== targetHash) history.replaceState(null, '', targetHash);
@@ -1263,7 +1317,7 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
 
     function nextStep() {
       const list = cuesForSlide(current);
-      if (highlightEnabled && cueIdx < list.length - 1) {
+      if ((highlightEnabled || ccEnabled) && cueIdx < list.length - 1) {
         cueIdx++;
         sync();
         return;
@@ -1276,7 +1330,7 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
     }
 
     function prevStep() {
-      if (highlightEnabled && cueIdx >= 0) {
+      if ((highlightEnabled || ccEnabled) && cueIdx >= 0) {
         cueIdx--;
         sync();
         return;
@@ -1296,27 +1350,49 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
     }
 
     // Public API for AI video / Playwright / Remotion scripts
-    window.goToCue = function(slideNum, cueId = null) {
+    window.goToCue = function(slideNum, cueId = null, opts = {}) {
       const idx = Math.max(0, Math.min(slides.length - 1, slideNum - 1));
       current = idx;
+      if (typeof opts.cc === 'boolean') {
+        ccEnabled = opts.cc;
+        document.getElementById('ccBtn').classList.toggle('on', ccEnabled);
+      }
+      if (typeof opts.highlight === 'boolean') {
+        highlightEnabled = opts.highlight;
+        document.getElementById('hlBtn').classList.toggle('on', highlightEnabled);
+      }
       if (!cueId) {
         cueIdx = -1;
       } else {
         const found = cuesForSlide(idx).findIndex((c) => c.id === cueId);
         cueIdx = found >= 0 ? found : -1;
-        if (cueIdx >= 0) highlightEnabled = true;
       }
-      document.getElementById('hlBtn').classList.toggle('on', highlightEnabled);
       sync();
+    };
+
+    window.setSubtitles = function(enabled) {
+      ccEnabled = Boolean(enabled);
+      document.getElementById('ccBtn').classList.toggle('on', ccEnabled);
+      applyCue();
     };
 
     function toggleHighlight() {
       highlightEnabled = !highlightEnabled;
-      if (!highlightEnabled) cueIdx = -1;
+      if (!highlightEnabled && !ccEnabled) cueIdx = -1;
       document.getElementById('hlBtn').classList.toggle('on', highlightEnabled);
       sync();
     }
-    function toggleNotes() { document.getElementById('notesDrawer').classList.toggle('open'); }
+    function toggleSubtitles() {
+      ccEnabled = !ccEnabled;
+      if (!highlightEnabled && !ccEnabled) cueIdx = -1;
+      document.getElementById('ccBtn').classList.toggle('on', ccEnabled);
+      sync();
+    }
+    function toggleNotes() {
+      const isOpen = document.getElementById('notesDrawer').classList.toggle('open');
+      document.body.classList.toggle('notes-open', isOpen);
+      applyCue();
+    }
     function toggleOverview() { document.getElementById('overviewModal').classList.toggle('open'); }
     function toggleFull() {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen();
@@ -1367,13 +1443,16 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
       if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextStep(); }
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevStep(); }
       else if (e.key.toLowerCase() === 'h') toggleHighlight();
+      else if (e.key.toLowerCase() === 'c') toggleSubtitles();
       else if (e.key.toLowerCase() === 's') toggleNotes();
       else if (e.key.toLowerCase() === 'o') toggleOverview();
       else if (e.key.toLowerCase() === 'f') toggleFull();
       else if (e.key === 'Escape') {
         document.getElementById('overviewModal').classList.remove('open');
         document.getElementById('notesDrawer').classList.remove('open');
+        document.body.classList.remove('notes-open');
         if (cueIdx >= 0) { cueIdx = -1; sync(); }
+        else applyCue();
       }
     });
     window.addEventListener('hashchange', () => {
