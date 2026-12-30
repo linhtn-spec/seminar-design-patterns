@@ -13,8 +13,6 @@
 > [Dừng 2 giây] Rồi, thấy khá nhiều cánh tay quen thuộc. Em là Thái Linh — hôm nay cùng Khang chia sẻ buổi seminar "Từ Code Smell đến Design Pattern" trong NestJS.
 >
 > Mục tiêu hôm nay rất thực dụng: không ngồi học thuộc 23 pattern từ sách. Em và mọi người sẽ đi thẳng từ một service có mùi, khám bệnh, refactor từng bước và kiểm chứng bằng live demo.
->
-> Mọi người cứ thoải mái ngắt lời hỏi giữa chừng nếu có chỗ nào muốn đào sâu nhé ạ.
 
 ### Slide 02 — Lộ trình & Demo Repository (1 phút)
 > Lộ trình gồm 5 phần chính: 38 phút nội dung, cộng 7–12 phút mở đầu và Q&A — tổng khoảng 45–50 phút.
