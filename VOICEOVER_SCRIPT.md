@@ -44,7 +44,7 @@
 
 ### `s03_def` · effect: `spotlight` · highlight: `s03_def`
 - **TTS:** Trước khi mở code, em xin thống nhất nhanh: Design Pattern thực chất là gì? Nó là giải pháp mẫu tái sử dụng cho các bài toán thiết kế lặp đi lặp lại. Không phải thư viện để cài bằng pnpm, cũng không phải code copy paste. Giá trị lớn nhất là tạo ra từ vựng chung cho cả team khi review PR. `[pause: 1.0s]`
-- **Subtitle:** Design Pattern = giải pháp mẫu tái sử dụng. / Không phải thư viện — là ngôn ngữ chung.
+- **Subtitle:** Design Pattern = giải pháp mẫu tái sử dụng. / Không phải thư viện — từ vựng chung khi review PR.
 
 ### `s03_c` · effect: `spotlight` · highlight: `s03_c`
 - **TTS:** Sách Gang of Four có hai mươi ba pattern chia thành ba nhóm. Thứ nhất là Creational, nhóm Khởi tạo: tách logic tạo object khỏi nơi dùng. Hôm nay em dùng Factory kết hợp NestJS DI. `[pause: 0.7s]`
@@ -52,7 +52,7 @@
 
 ### `s03_s` · effect: `spotlight` · highlight: `s03_s`
 - **TTS:** Thứ hai là Structural, nhóm Cấu trúc: lắp ghép các class khác giao diện. Hôm nay em dùng Adapter để chuẩn hóa webhook. `[pause: 0.7s]`
-- **Subtitle:** S · Structural (Cấu trúc) / Hôm nay: Adapter
+- **Subtitle:** S · Structural (Cấu trúc) / Hôm nay: Adapter (chuẩn hóa webhook)
 
 ### `s03_b` · effect: `spotlight` · highlight: `s03_b`
 - **TTS:** Thứ ba là Behavioral, nhóm Hành vi: đóng gói và đổi hành vi lúc chạy. Hôm nay em dùng Strategy cho từng cổng thanh toán. `[pause: 0.9s]`
@@ -84,7 +84,7 @@
 
 ### `s04_compare` · effect: `spotlight` · highlight: `s04_compare`
 - **TTS:** Tránh học thuộc rồi cố nhét hay tạo abstraction quá sớm. Bây giờ em sẽ áp đúng bốn bước này vào bài toán Payment Gateway. `[pause: 1.6s]`
-- **Subtitle:** Tránh abstraction sớm. / Áp dụng ngay với Payment Gateway (01-before).
+- **Subtitle:** Tránh học thuộc, cố nhét hay abstraction sớm. / Áp dụng ngay với Payment Gateway.
 
 ---
 
@@ -104,7 +104,7 @@
 
 ### `s05_next` · effect: `spotlight` · highlight: `s05_next`
 - **TTS:** Và nếu ngày mai cần thêm ZaloPay, em lại phải mổ xẻ chính file đang xử lý tiền thật. `[pause: 0.8s]`
-- **Subtitle:** Ngày mai · Thêm ZaloPay? / Sửa nhiều chỗ ở file cũ.
+- **Subtitle:** Ngày mai · Thêm ZaloPay? / Phải mổ xẻ chính file xử lý tiền thật.
 
 ### `s05_total` · effect: `spotlight` · highlight: `s05_total`
 - **TTS:** Từ ba mươi lăm dòng, PaymentService đã phình lên một trăm bốn mươi tám dòng. Em mời mọi người cùng nhìn vào code không một gạch before ngay sau đây. `[pause: 1.6s]`
@@ -124,7 +124,7 @@
 
 ### `s06_sw2` · effect: `spotlight` · highlight: `s06_sw2`
 - **TTS:** Rồi lặp lại lần thứ hai ở handleWebhook. Khoan vội gọi tên pattern, em cùng mọi người khám bệnh xem file này đang vi phạm những gì trước. `[pause: 1.6s]`
-- **Subtitle:** switch (provider) #2 ở handleWebhook: / lặp đối soát ở cả 3 nhánh.
+- **Subtitle:** switch (provider) #2 ở handleWebhook / → cùng khám bệnh xem vi phạm gì trước.
 
 ---
 
@@ -143,7 +143,7 @@
 - **Subtitle:** D · DIP vỡ (Tight Coupling) / Test tiền phải mock cả Stripe & .env.
 
 ### `s07_q` · effect: `spotlight` · highlight: `s07_q`
-- **TTS:** Hãy thử đặt mình vào tình huống đó: nếu ngày mai PM giao thêm ZaloPay vào file này, bạn sẽ ngại sửa chỗ nào nhất? Chắc chắn là ngại đụng vào file đang xử lý tiền thật, rất dễ dính bug chéo. `[pause: 1.8s]`
+- **TTS:** Hãy thử đặt mình vào tình huống đó: nếu ngày mai PM giao thêm ZaloPay và viết test lệch tiền Amount mismatch vào file này, bạn sẽ ngại sửa chỗ nào nhất? Chắc chắn là ngại đụng vào file đang xử lý tiền thật, rất dễ dính bug chéo. `[pause: 1.8s]`
 - **Subtitle:** Mai thêm ZaloPay & test Amount mismatch, / bạn ngại sửa chỗ nào nhất?
 
 ---
@@ -200,7 +200,7 @@
 
 ### `s10_amount` · effect: `spotlight` · highlight: `s10_amount`
 - **TTS:** Nguy hiểm nhất là trường số tiền. VNPay nhân tiền lên một trăm: một trăm nghìn đồng gửi đi thành mười triệu, quên chia một trăm khi đối soát là lệch gấp một trăm lần. Còn với Stripe amount total, Việt Nam Đồng là tiền zero decimal nên giữ nguyên; nếu thu USD hoặc EUR thì phải chia một trăm. `[pause: 1.2s]`
-- **Subtitle:** VNPay: vnp_Amount / 100 (100k → 10M) / Stripe: VND zero-decimal; USD phải / 100.
+- **Subtitle:** VNPay: *100 (100k → 10M), quên /100 lệch 100×. / Stripe: VND zero-decimal; USD/EUR phải /100.
 
 ### `s10_diff` · effect: `spotlight` · highlight: `s10_diff`
 - **TTS:** Nếu từng phân vân cách phân biệt Strategy và Adapter khi phỏng vấn hay review PR, hãy nhớ gọn thế này: Strategy chọn chạy thuật toán nào; còn Adapter dịch dữ liệu lệch pha về ngôn ngữ của hệ thống. `[pause: 1.8s]`
@@ -216,7 +216,7 @@
 
 ### `s11_hmac` · effect: `spotlight` · highlight: `s11_hmac`
 - **TTS:** Lưu ý sống còn khi lên production: bước một verify chữ ký webhook phải nằm ngay đầu hàm hoặc tách thành Guard trước khi tin vào payload. VNPay dùng HMAC SHA năm trăm mười hai, MoMo và ZaloPay dùng HMAC SHA hai trăm năm mươi sáu, còn Stripe dùng stripe signature từ rawBody. `[pause: 1.0s]`
-- **Subtitle:** Verify chữ ký đầu hàm / Guard: / VNPay SHA512 · MoMo/ZaloPay SHA256 · Stripe rawBody.
+- **Subtitle:** Verify chữ ký đầu hàm hoặc Guard: / VNPay SHA512 · MoMo/ZaloPay SHA256 · Stripe rawBody.
 
 ### `s11_map` · effect: `spotlight` · highlight: `s11_map`
 - **TTS:** Sau khi xác thực xong mới chuyển đổi các trường và chặn quy ước nhân một trăm của VNPay ngay tại đây. `[pause: 0.7s]`
@@ -240,7 +240,7 @@
 
 ### `s12_note` · effect: `spotlight` · highlight: `s12_note`
 - **TTS:** Nhờ vậy Factory không phải ôm hộ ConfigService, HttpService hay Logger của từng cổng. `[pause: 1.6s]`
-- **Subtitle:** O(1) · Fail-fast · Không tự new Gateway.
+- **Subtitle:** Factory không ôm hộ ConfigService, / HttpService hay Logger của từng cổng.
 
 ---
 
@@ -276,7 +276,7 @@
 
 ### `s14_idem` · effect: `spotlight` · highlight: `s14_idem`
 - **TTS:** Nếu đơn đã PAID thì bỏ qua để đảm bảo idempotency khi retry. Lưu ý lên production cần atomic DB update hoặc unique constraint trên transactionId để chống race condition. `[pause: 0.9s]`
-- **Subtitle:** order.status === 'PAID' → bỏ qua. / Production: atomic DB update / unique constraint.
+- **Subtitle:** order.status === 'PAID' → bỏ qua. / Production: atomic DB update hoặc unique constraint.
 
 ### `s14_pay` · effect: `spotlight` · highlight: `s14_pay`
 - **TTS:** Cuối cùng, số tiền lệch thì báo Amount mismatch, khớp hết mới đánh dấu đã thanh toán. `[pause: 1.6s]`
@@ -316,11 +316,11 @@
 
 ### `s16_assert` · effect: `spotlight` · highlight: `s16_assert`
 - **TTS:** Và khẳng định hàm handleWebhook ném đúng BadRequestException Amount mismatch. `[pause: 0.8s]`
-- **Subtitle:** expect(handleWebhook(...)) / .rejects.toThrow('Amount mismatch')
+- **Subtitle:** handleWebhook ném đúng / BadRequestException('Amount mismatch').
 
 ### `s16_note` · effect: `spotlight` · highlight: `s16_note`
 - **TTS:** Không cần file env, không gọi mạng, không mock Stripe SDK. Mỗi test case chỉ tốn vài mili giây, dưới năm mili giây mỗi test. `[pause: 1.6s]`
-- **Subtitle:** Không .env · Không mạng · Không Stripe SDK / Mỗi test <5ms (chạy bằng pnpm test).
+- **Subtitle:** Không .env · Không mạng · Không mock Stripe SDK / Mỗi test case chỉ tốn <5ms.
 
 ---
 
@@ -360,7 +360,7 @@
 
 ### `s19_title` · effect: `spotlight` · highlight: `s19_title`
 - **TTS:** Trước khi kết thúc, em xin chốt lại ba điều mang về. Một: đau thật mới tách theo Rule of Three. Hai: dùng vừa đủ Strategy, Adapter và NestJS DI. Ba: tách nghiệp vụ khỏi SDK để test tiền nhanh, độc lập và an toàn. Cảm ơn mọi người đã lắng nghe cùng em và Khang hôm nay. `[pause: 1.0s]`
-- **Subtitle:** 3 điều mang về: Rule of Three · / Pattern vừa đủ · Test không phụ thuộc SDK.
+- **Subtitle:** 3 điều: Rule of Three · Pattern vừa đủ · Test sạch. / Cảm ơn đã lắng nghe cùng em và Khang!
 
 ### `s19_qa` · effect: `spotlight` · highlight: `s19_qa`
 - **TTS:** Nếu muốn thảo luận thêm, đây là hai câu hỏi gợi mở: khi có hai cổng nhưng khác hẳn nghiệp vụ hoàn tiền thì có nên tách sớm không? Và bước verify chữ ký webhook nên đặt trong Guard hay ngay đầu hàm parseWebhook? `[pause: 1.2s]`
