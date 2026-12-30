@@ -324,7 +324,7 @@
     .subtitle-bar {
       position: fixed; left: 50%; bottom: 54px; z-index: 92;
       transform: translate(-50%, 10px);
-      max-width: min(820px, calc(100vw - 96px));
+      max-width: min(900px, calc(100vw - 96px));
       padding: 10px 22px;
       border-radius: 10px;
       background: rgba(22, 22, 21, 0.88);
@@ -1218,9 +1218,10 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
 
   <script>
     const slides = Array.from(document.querySelectorAll('.slide'));
-    const CUE_MAP = {"1": [{"id": "s01_hook", "targets": ["s01_title"], "effect": "overview", "sub": "Đã bao giờ sửa 1 cổng thanh toán\nmà lỡ làm hỏng cổng khác chưa?"}, {"id": "s01_intro", "targets": ["s01_meta"], "effect": "spotlight", "sub": "Em là Thái Linh — cùng Khang chia sẻ:\n\"Từ Code Smell đến Design Pattern\""}, {"id": "s01_goal", "targets": ["s01_title"], "effect": "spotlight", "sub": "Không học thuộc 23 pattern từ sách:\nsoi code có mùi → refactor → live demo."}], "2": [{"id": "s02_agenda", "targets": ["s02_agenda"], "effect": "spotlight", "sub": "5 phần · 38 phút nội dung\n+ 7–12 phút mở đầu & Q&A (45–50 phút)"}, {"id": "s02_repo", "targets": ["s02_repo"], "effect": "spotlight", "sub": "Repo: branch 01-before → 02-after\nNestJS 12 · TypeScript · Vitest"}], "3": [{"id": "s03_def", "targets": ["s03_def"], "effect": "spotlight", "sub": "Design Pattern = giải pháp mẫu tái sử dụng.\nKhông phải thư viện — từ vựng chung khi review PR."}, {"id": "s03_c", "targets": ["s03_c"], "effect": "spotlight", "sub": "C · Creational (Khởi tạo)\nHôm nay: Factory + DI"}, {"id": "s03_s", "targets": ["s03_s"], "effect": "spotlight", "sub": "S · Structural (Cấu trúc)\nHôm nay: Adapter (chuẩn hóa webhook)"}, {"id": "s03_b", "targets": ["s03_b"], "effect": "spotlight", "sub": "B · Behavioral (Hành vi)\nHôm nay: Strategy"}, {"id": "s03_solid", "targets": ["s03_solid"], "effect": "spotlight", "sub": "Nguyên lý (SOLID) đi trước\n— Pattern là cách cụ thể hóa."}], "4": [{"id": "s04_step1", "targets": ["s04_step1"], "effect": "spotlight", "sub": "01 · Vấn đề: Code Smell\nĐau thật rồi mới tách."}, {"id": "s04_step2", "targets": ["s04_step2"], "effect": "spotlight", "sub": "02 · Nguyên lý: SOLID\nSRP · OCP · DIP"}, {"id": "s04_step3", "targets": ["s04_step3"], "effect": "spotlight", "sub": "03 · Lựa chọn: Pattern vừa đủ\nĐúng nỗi đau."}, {"id": "s04_step4", "targets": ["s04_step4"], "effect": "spotlight", "sub": "04 · Thích nghi: TS & NestJS\nTận dụng DI & interface."}, {"id": "s04_compare", "targets": ["s04_compare"], "effect": "spotlight", "sub": "Tránh học thuộc, cố nhét hay abstraction sớm.\nÁp dụng ngay với Payment Gateway."}], "5": [{"id": "s05_sp1", "targets": ["s05_sp1"], "effect": "spotlight", "sub": "Sprint 1 · Chỉ VNPay\n~35 dòng, ship nhanh."}, {"id": "s05_sp4", "targets": ["s05_sp4"], "effect": "spotlight", "sub": "Sprint 4 · Thêm MoMo\nBắt đầu switch/case."}, {"id": "s05_sp8", "targets": ["s05_sp8"], "effect": "spotlight", "sub": "Sprint 8 · Thêm Stripe\nnew Stripe() nằm cứng trong service."}, {"id": "s05_next", "targets": ["s05_next"], "effect": "spotlight", "sub": "Ngày mai · Thêm ZaloPay?\nPhải mổ xẻ chính file xử lý tiền thật."}, {"id": "s05_total", "targets": ["s05_total"], "effect": "spotlight", "sub": "Từ 35 dòng → 148 dòng\ntrong 1 file PaymentService."}], "6": [{"id": "s06_stripe", "targets": ["s06_stripe"], "effect": "spotlight", "sub": "new Stripe(getOrThrow(...)) trong constructor\n→ thiếu .env là app không boot nổi."}, {"id": "s06_sw1", "targets": ["s06_sw1"], "effect": "spotlight", "sub": "switch (provider) #1 ở createPayment:\ntrộn check đơn + ký hash + gọi SDK."}, {"id": "s06_sw2", "targets": ["s06_sw2"], "effect": "spotlight", "sub": "switch (provider) #2 ở handleWebhook\n→ cùng khám bệnh xem vi phạm gì trước."}], "7": [{"id": "s07_s", "targets": ["s07_s"], "effect": "spotlight", "sub": "S · SRP vỡ (Divergent Change)\nQuá nhiều lý do để sửa cùng 1 file."}, {"id": "s07_o", "targets": ["s07_o"], "effect": "spotlight", "sub": "O · OCP vỡ (Switch Statements)\nThêm cổng mới phải sửa code cũ."}, {"id": "s07_d", "targets": ["s07_d"], "effect": "spotlight", "sub": "D · DIP vỡ (Tight Coupling)\nTest tiền phải mock cả Stripe & .env."}, {"id": "s07_q", "targets": ["s07_q"], "effect": "spotlight", "sub": "Mai thêm ZaloPay & test Amount mismatch,\nbạn ngại sửa chỗ nào nhất?"}], "8": [{"id": "s08_service", "targets": ["s08_service"], "effect": "spotlight", "sub": "PaymentService (DOMAIN)\n0 switch · 0 SDK."}, {"id": "s08_factory", "targets": ["s08_factory"], "effect": "spotlight", "sub": "PaymentGatewayFactory + NestJS DI\nMap · getGateway(p) O(1)."}, {"id": "s08_strategy", "targets": ["s08_strategy"], "effect": "spotlight", "sub": "PaymentGatewayStrategy\n+ createPayment()  + parseWebhook()"}, {"id": "s08_gateways", "targets": ["s08_gateways"], "effect": "spotlight", "sub": "VnpayGateway · MomoGateway · StripeGateway\n(mỗi cổng 1 class độc lập)."}, {"id": "s08_caps", "targets": ["s08_caps"], "effect": "spotlight", "sub": "Strategy · Adapter · Factory + DI\n— vừa đủ, không thêm tầng thừa."}], "9": [{"id": "s09_quote", "targets": ["s09_quote"], "effect": "spotlight", "sub": "“Encapsulate what varies.”\n— Head First Design Patterns"}, {"id": "s09_iface", "targets": ["s09_iface"], "effect": "spotlight", "sub": "PaymentGatewayStrategy:\ncreatePayment() & parseWebhook()."}, {"id": "s09_provider", "targets": ["s09_provider"], "effect": "spotlight", "sub": "readonly provider: PaymentProvider\n→ giúp Factory tự nạp vào Map."}, {"id": "s09_unknown", "targets": ["s09_unknown"], "effect": "spotlight", "sub": "Dùng Record<string, unknown> thay any;\nproduction nên validate qua Zod / type guard."}], "10": [{"id": "s10_ok", "targets": ["s10_ok"], "effect": "spotlight", "sub": "OK: VNPay '00' | MoMo resultCode === 0\nStripe checkout.session.completed"}, {"id": "s10_amount", "targets": ["s10_amount"], "effect": "spotlight", "sub": "VNPay: *100 (100k → 10M), quên /100 lệch 100×.\nStripe: VND zero-decimal; USD/EUR phải /100."}, {"id": "s10_diff", "targets": ["s10_diff"], "effect": "spotlight", "sub": "Strategy: chọn thuật toán lúc runtime.\nAdapter: dịch payload về DTO nội bộ."}], "11": [{"id": "s11_dto", "targets": ["s11_dto"], "effect": "spotlight", "sub": "Gộp Strategy + Adapter vào VnpayGateway,\ntrả về NormalizedWebhookResult."}, {"id": "s11_hmac", "targets": ["s11_hmac"], "effect": "spotlight", "sub": "Verify chữ ký đầu hàm hoặc Guard:\nVNPay SHA512 · MoMo/ZaloPay SHA256 · Stripe rawBody."}, {"id": "s11_map", "targets": ["s11_map"], "effect": "spotlight", "sub": "Chặn quy ước vnp_Amount * 100\nngay trong Adapter."}, {"id": "s11_prod", "targets": ["s11_prod"], "effect": "spotlight", "sub": "Production: verify chữ ký + validate unknown\nqua DTO / Zod."}], "12": [{"id": "s12_ctor", "targets": ["s12_ctor"], "effect": "spotlight", "sub": "Nhận mảng Gateway từ DI → nạp Map.\nFail-fast nếu trùng provider lúc boot app."}, {"id": "s12_get", "targets": ["s12_get"], "effect": "spotlight", "sub": "getGateway(provider): tra cứu O(1).\nThiếu cổng → BadRequestException."}, {"id": "s12_note", "targets": ["s12_note"], "effect": "spotlight", "sub": "Factory không ôm hộ ConfigService,\nHttpService hay Logger của từng cổng."}], "13": [{"id": "s13_list", "targets": ["s13_list"], "effect": "spotlight", "sub": "GATEWAY_PROVIDERS =\n[VnpayGateway, MomoGateway, StripeGateway]"}, {"id": "s13_token", "targets": ["s13_token"], "effect": "spotlight", "sub": "Custom Provider với Symbol(PAYMENT_GATEWAYS)\n→ NestJS DI tự gom mảng inject vào Factory."}, {"id": "s13_rule", "targets": ["s13_rule"], "effect": "spotlight", "sub": "Tránh: new Gateway() trong Factory.\nNên: Symbol Token → DI tự inject."}], "14": [{"id": "s14_before", "targets": ["s14_before"], "effect": "spotlight", "sub": "BEFORE: 148 LOC  →  AFTER: 59 LOC\n(giảm ~60%, 0 switch-case)."}, {"id": "s14_after_gw", "targets": ["s14_after_gw"], "effect": "spotlight", "sub": "createPayment: tìm đơn → getGateway()\n→ ủy quyền tạo payment."}, {"id": "s14_after_wh", "targets": ["s14_after_wh"], "effect": "spotlight", "sub": "handleWebhook: parseWebhook() →\nfail thì dừng · thiếu đơn báo NotFound."}, {"id": "s14_idem", "targets": ["s14_idem"], "effect": "spotlight", "sub": "order.status === 'PAID' → bỏ qua.\nProduction: atomic DB update hoặc unique constraint."}, {"id": "s14_pay", "targets": ["s14_pay"], "effect": "spotlight", "sub": "Đối soát amount !== res.amount →\nAmount mismatch · khớp mới markAsPaid()."}], "15": [{"id": "s15_steps", "targets": ["s15_steps"], "effect": "spotlight", "sub": "Thêm ZaloPay trong 3 bước:\n1. Enum · 2. Copy file · 3. Đăng ký Module."}, {"id": "s15_diff", "targets": ["s15_diff"], "effect": "spotlight", "sub": "git add -N . && git diff --stat:\n+1 enum · 42 dòng file mới · +2 module."}, {"id": "s15_zero", "targets": ["s15_zero"], "effect": "spotlight", "sub": "PaymentService        → 0 lines changed\nPaymentGatewayFactory → 0 lines changed"}, {"id": "s15_ocp", "targets": ["s15_ocp"], "effect": "spotlight", "sub": "OCP: 0 dòng business logic bị sửa\n— chỉ đăng ký ở composition root."}], "16": [{"id": "s16_fake", "targets": ["s16_fake"], "effect": "spotlight", "sub": "Tạo fakeGateway giả lập gian lận:\nđơn 100.000đ nhưng webhook báo 50.000đ."}, {"id": "s16_wire", "targets": ["s16_wire"], "effect": "spotlight", "sub": "new PaymentGatewayFactory([fakeGateway])\n→ new PaymentService(factory, orderRepo)"}, {"id": "s16_assert", "targets": ["s16_assert"], "effect": "spotlight", "sub": "handleWebhook ném đúng\nBadRequestException('Amount mismatch')."}, {"id": "s16_note", "targets": ["s16_note"], "effect": "spotlight", "sub": "Không .env · Không mạng · Không mock Stripe SDK\nMỗi test case chỉ tốn <5ms."}], "17": [{"id": "s17_types", "targets": ["s17_types"], "effect": "spotlight", "sub": "TypeScript/NestJS: 1 interface nhẹ,\nDI Container + Symbol Token thay vì new."}, {"id": "s17_small", "targets": ["s17_small"], "effect": "spotlight", "sub": "Strategy nhỏ → chỉ cần object map\nRecord<Key, Fn> là đủ."}, {"id": "s17_adapter", "targets": ["s17_adapter"], "effect": "spotlight", "sub": "Adapter: gộp gọn vào 1 class Gateway."}], "18": [{"id": "s18_cost", "targets": ["s18_cost"], "effect": "spotlight", "sub": "Tăng ~3× số file code (3 → 8, chưa kể test).\nCmd+Click chỉ nhảy tới interface."}, {"id": "s18_rule", "targets": ["s18_rule"], "effect": "spotlight", "sub": "Rule of Three: tách khi có ≥ 3 biến thể.\n1 cổng cố định → giữ đơn giản."}, {"id": "s18_quote", "targets": ["s18_quote"], "effect": "spotlight", "sub": "“Code dễ đọc và dễ xóa quan trọng hơn\ncode nhồi nhiều Design Pattern.”"}], "19": [{"id": "s19_title", "targets": ["s19_title"], "effect": "spotlight", "sub": "3 điều: Rule of Three · Pattern vừa đủ · Test sạch.\nCảm ơn đã lắng nghe cùng em và Khang!"}, {"id": "s19_qa", "targets": ["s19_qa"], "effect": "spotlight", "sub": "Gợi mở Q&A: 2 cổng khác nghiệp vụ hoàn tiền?\nVerify chữ ký ở Guard hay đầu parseWebhook?"}, {"id": "s19_meta", "targets": ["s19_meta"], "effect": "spotlight", "sub": "Repo: 01-before → 02-after\nNestJS 12 · TypeScript · Vitest"}]};
+    const CUE_MAP = {"1": [{"id": "s01_hook", "targets": ["s01_title"], "effect": "overview", "subs": ["Ở đây có bao giờ anh chị hay các bạn\nsửa code tích hợp một cổng thanh toán,", "xong lỡ tay làm hỏng luồng của cổng khác chưa ạ?"]}, {"id": "s01_intro", "targets": ["s01_meta"], "effect": "spotlight", "subs": ["Em là Thái Linh. Hôm nay cùng Khang chia sẻ buổi\nseminar Từ Code Smell đến Design Pattern trong NestJS."]}, {"id": "s01_goal", "targets": ["s01_title"], "effect": "spotlight", "subs": ["Mục tiêu hôm nay rất thực dụng:\nkhông ngồi học thuộc 23 pattern từ sách.", "Em và mọi người sẽ đi thẳng từ\nmột service có mùi, khám bệnh,", "refactor từng bước và kiểm chứng bằng live demo."]}], "2": [{"id": "s02_agenda", "targets": ["s02_agenda"], "effect": "spotlight", "subs": ["Lộ trình gồm 5 phần chính: 38 phút nội\ndung, cộng 7–12 phút mở đầu và hỏi đáp.", "Tổng cộng khoảng 45–50 phút."]}, {"id": "s02_repo", "targets": ["s02_repo"], "effect": "spotlight", "subs": ["Toàn bộ code demo nằm sẵn trên repo với 2\nnhánh 01-before và 02-after, chạy NestJS 12,", "TypeScript và Vitest."]}], "3": [{"id": "s03_def", "targets": ["s03_def"], "effect": "spotlight", "subs": ["Trước khi mở code, em xin thống nhất\nnhanh: Design Pattern thực chất là gì?", "Nó là giải pháp mẫu tái sử dụng cho\ncác bài toán thiết kế lặp đi lặp lại.", "Không phải thư viện để cài bằng pnpm,\ncũng không phải code copy-paste.", "Giá trị lớn nhất là tạo ra từ vựng\nchung cho cả team khi review PR."]}, {"id": "s03_c", "targets": ["s03_c"], "effect": "spotlight", "subs": ["Sách Gang of Four có 23 pattern chia thành 3 nhóm.", "Thứ nhất là Creational, nhóm Khởi tạo:\ntách logic tạo object khỏi nơi dùng.", "Hôm nay em dùng Factory kết hợp NestJS DI."]}, {"id": "s03_s", "targets": ["s03_s"], "effect": "spotlight", "subs": ["Thứ hai là Structural, nhóm Cấu trúc:\nlắp ghép các class khác giao diện.", "Hôm nay em dùng Adapter để chuẩn hóa webhook."]}, {"id": "s03_b", "targets": ["s03_b"], "effect": "spotlight", "subs": ["Thứ ba là Behavioral, nhóm Hành vi:\nđóng gói và đổi hành vi lúc chạy.", "Hôm nay em dùng Strategy cho từng cổng thanh toán."]}, {"id": "s03_solid", "targets": ["s03_solid"], "effect": "spotlight", "subs": ["Nhớ một câu chốt: nguyên lý SOLID luôn đi trước.", "Pattern chỉ là cách cụ thể hóa nguyên lý đó."]}], "4": [{"id": "s04_step1", "targets": ["s04_step1"], "effect": "spotlight", "subs": ["Vậy đi làm thì áp dụng thế\nnào cho khỏi over-engineer?", "Em luôn đi theo đúng 4 bước. Bước một\nlà Code Smell: đau thật rồi mới tách."]}, {"id": "s04_step2", "targets": ["s04_step2"], "effect": "spotlight", "subs": ["Bước hai là SOLID: gọi tên nguyên\nlý đang vỡ để biết gốc rễ vấn đề."]}, {"id": "s04_step3", "targets": ["s04_step3"], "effect": "spotlight", "subs": ["Bước ba là Pattern vừa đủ: chọn đúng thứ giải\nquyết nỗi đau, đừng cố nhét cho đủ 23 pattern."]}, {"id": "s04_step4", "targets": ["s04_step4"], "effect": "spotlight", "subs": ["Bước bốn là thích nghi với stack: trong\nTypeScript và NestJS, tận dụng interface,", "Record và DI Container thay vì\nbê nguyên sơ đồ class kiểu Java."]}, {"id": "s04_compare", "targets": ["s04_compare"], "effect": "spotlight", "subs": ["Tránh học thuộc rồi cố nhét\nhay tạo abstraction quá sớm.", "Bây giờ em sẽ áp đúng 4 bước này\nvào bài toán Payment Gateway."]}], "5": [{"id": "s05_sp1", "targets": ["s05_sp1"], "effect": "spotlight", "subs": ["Công bằng mà nói, hồi Sprint 1 chỉ có mỗi VNPay,", "viết thẳng trong một service hoàn toàn hợp lý.", "Khoảng 35 dòng, chạy ngon, ship kịp deadline."]}, {"id": "s05_sp4", "targets": ["s05_sp4"], "effect": "spotlight", "subs": ["Sang Sprint 4 thêm MoMo,\nbắt đầu phải rẽ nhánh switch/case."]}, {"id": "s05_sp8", "targets": ["s05_sp8"], "effect": "spotlight", "subs": ["Đến Sprint 8 thêm Stripe, đối tượng Stripe\nmới lại nằm cứng ngay trong service."]}, {"id": "s05_next", "targets": ["s05_next"], "effect": "spotlight", "subs": ["Và nếu ngày mai cần thêm ZaloPay, em lại\nphải mổ xẻ chính file đang xử lý tiền thật."]}, {"id": "s05_total", "targets": ["s05_total"], "effect": "spotlight", "subs": ["Từ 35 dòng, PaymentService đã phình lên 148 dòng.", "Em mời mọi người cùng nhìn vào\ncode 01-before ngay sau đây."]}], "6": [{"id": "s06_stripe", "targets": ["s06_stripe"], "effect": "spotlight", "subs": ["Đây là code 01-before,\nem đã rút gọn còn khung chính.", "Điểm thứ nhất: Stripe được khởi tạo cứng\nkèm getOrThrow ngay trong constructor.", "Thiếu biến môi trường là app không boot nổi."]}, {"id": "s06_sw1", "targets": ["s06_sw1"], "effect": "spotlight", "subs": ["Điểm thứ hai: khối switch provider\nxuất hiện lần đầu ở hàm createPayment,", "trộn lẫn kiểm tra đơn với ký\nhash và gọi SDK từng cổng."]}, {"id": "s06_sw2", "targets": ["s06_sw2"], "effect": "spotlight", "subs": ["Rồi lặp lại lần thứ hai ở handleWebhook.", "Khoan vội gọi tên pattern, em cùng mọi người khám\nbệnh xem file này đang vi phạm những gì trước."]}], "7": [{"id": "s07_s", "targets": ["s07_s"], "effect": "spotlight", "subs": ["Đoạn code vừa rồi dính trọn 3 cái mùi\nkinh điển, tương ứng 3 chữ cái SOLID.", "Chữ S, Single Responsibility:\nfile có quá nhiều lý do để sửa.", "VNPay đổi hash cũng sửa, Stripe nâng\nSDK cũng sửa, đối soát đổi cũng sửa."]}, {"id": "s07_o", "targets": ["s07_o"], "effect": "spotlight", "subs": ["Chữ O, Open/Closed: thêm đối tác mới lại phải\nmổ vào code đang chạy ổn trên production.", "Hai dev làm 2 cổng song song\nrất dễ conflict cùng một file."]}, {"id": "s07_d", "targets": ["s07_d"], "effect": "spotlight", "subs": ["Chữ D, Dependency Inversion:\nđây là chỗ đau nhất khi làm thực tế.", "Nghiệp vụ lõi dính chặt mã\nlỗi và quy ước ×100 của VNPay.", "Chỉ muốn test lệch tiền thôi mà cũng phải\nmock cả Stripe SDK lẫn biến môi trường."]}, {"id": "s07_q", "targets": ["s07_q"], "effect": "spotlight", "subs": ["Hãy thử đặt mình vào tình huống đó:", "nếu ngày mai PM giao thêm ZaloPay và viết\ntest lệch tiền Amount mismatch vào file này,", "bạn sẽ ngại sửa chỗ nào nhất?", "Chắc chắn là ngại đụng vào file đang\nxử lý tiền thật, rất dễ dính bug chéo."]}], "8": [{"id": "s08_service", "targets": ["s08_service"], "effect": "spotlight", "subs": ["Đây là bức tranh tổng thể sau khi refactor.", "PaymentService ở lại tầng domain,\nchỉ lo kiểm tra đơn và đối soát.", "Không còn switch/case, không còn SDK."]}, {"id": "s08_factory", "targets": ["s08_factory"], "effect": "spotlight", "subs": ["Ở giữa là PaymentGatewayFactory kết hợp NestJS DI,", "giữ một Map để tra cứu cổng với độ phức tạp O(1)."]}, {"id": "s08_strategy", "targets": ["s08_strategy"], "effect": "spotlight", "subs": ["PaymentService chỉ nói chuyện với hợp\nđồng chung PaymentGatewayStrategy.", "Nó hoàn toàn không biết bên dưới đang gọi cổng nào."]}, {"id": "s08_gateways", "targets": ["s08_gateways"], "effect": "spotlight", "subs": ["Và 3 cổng VNPay, MoMo, Stripe được tách\nthành 3 class độc lập: VnpayGateway,", "MomoGateway và StripeGateway."]}, {"id": "s08_caps", "targets": ["s08_caps"], "effect": "spotlight", "subs": ["Ba mảnh ghép vừa đủ: Strategy xóa\nswitch/case, Adapter chuẩn hóa dữ liệu,", "và Factory cùng DI loại bỏ hoàn\ntoàn việc tự gọi new Gateway."]}], "9": [{"id": "s09_quote", "targets": ["s09_quote"], "effect": "spotlight", "subs": ["Mảnh đầu tiên là bản hợp đồng chung.", "Trong sách Head First Design Patterns có\ncâu kinh điển: Encapsulate what varies,", "nghĩa là cái gì hay thay đổi thì đóng gói nó lại."]}, {"id": "s09_iface", "targets": ["s09_iface"], "effect": "spotlight", "subs": ["Ở đây, quy trình kiểm tra đơn khá ổn định,\ncòn cách gọi từng cổng thì đổi liên tục.", "Nên em gom 2 phương thức createPayment và\nparseWebhook vào interface PaymentGatewayStrategy."]}, {"id": "s09_provider", "targets": ["s09_provider"], "effect": "spotlight", "subs": ["Để ý dòng nhỏ readonly provider: em để mỗi\nGateway tự khai báo nó phục vụ cổng nào.", "Chính dòng này sẽ giúp em xóa\nluôn cả switch/case trong Factory."]}, {"id": "s09_unknown", "targets": ["s09_unknown"], "effect": "spotlight", "subs": ["Về TypeScript: slide và repo đều dùng Record<string,", "unknown> thay cho any để an toàn kiểu hơn.", "Lên production nên validate sâu\nhơn bằng Zod hoặc type guard."]}], "10": [{"id": "s10_ok", "targets": ["s10_ok"], "effect": "spotlight", "subs": ["Nhìn bảng này là thấy rõ vì\nsao đối tác mỗi ông một phách.", "VNPay báo thành công bằng\nchuỗi '00', MoMo dùng số 0,", "còn Stripe lại gửi checkout.session.completed."]}, {"id": "s10_amount", "targets": ["s10_amount"], "effect": "spotlight", "subs": ["Nguy hiểm nhất là trường số tiền. VNPay nhân\ntiền ×100: 100.000đ gửi đi thành 10.000.000,", "quên ÷100 khi đối soát là lệch gấp 100 lần.", "Còn với Stripe amount_total, Việt Nam\nĐồng là tiền zero-decimal nên giữ nguyên;", "nếu thu USD hoặc EUR thì phải ÷100."]}, {"id": "s10_diff", "targets": ["s10_diff"], "effect": "spotlight", "subs": ["Nếu từng phân vân cách phân biệt Strategy\nvà Adapter khi phỏng vấn hay review PR,", "hãy nhớ gọn thế này: Strategy\nchọn chạy thuật toán nào;", "còn Adapter dịch dữ liệu lệch\npha về ngôn ngữ của hệ thống."]}], "11": [{"id": "s11_dto", "targets": ["s11_dto"], "effect": "spotlight", "subs": ["Trong NestJS thực tế,", "em gộp luôn 2 vai Strategy và Adapter vào\nchung một class Gateway như VnpayGateway,", "trả về đúng DTO NormalizedWebhookResult."]}, {"id": "s11_hmac", "targets": ["s11_hmac"], "effect": "spotlight", "subs": ["Lưu ý sống còn khi lên production:", "bước 1 verify chữ ký webhook phải nằm ngay đầu hàm\nhoặc tách thành Guard trước khi tin vào payload.", "VNPay dùng HMAC-SHA512, MoMo\nvà ZaloPay dùng HMAC-SHA256,", "còn Stripe dùng stripe-signature từ rawBody."]}, {"id": "s11_map", "targets": ["s11_map"], "effect": "spotlight", "subs": ["Sau khi xác thực xong mới chuyển đổi các trường\nvà chặn quy ước ×100 của VNPay ngay tại đây."]}, {"id": "s11_prod", "targets": ["s11_prod"], "effect": "spotlight", "subs": ["Bản demo giản lược phần ép kiểu\ntừ Record<string, unknown>.", "Khi đưa lên production nên\nvalidate chặt bằng DTO hoặc Zod."]}], "12": [{"id": "s12_ctor", "targets": ["s12_ctor"], "effect": "spotlight", "subs": ["Nhiều bạn viết Factory hay rơi vào một cái bẫy:\nbê nguyên switch/case từ Service sang Factory,", "rồi gọi new VnpayGateway bên trong.", "Ở đây, Factory chỉ nhận mảng Gateway đã được\nNestJS DI tạo sẵn qua token PAYMENT_GATEWAYS,", "nạp vào Map và fail-fast ngay lúc boot\napp nếu lỡ khai báo trùng provider."]}, {"id": "s12_get", "targets": ["s12_get"], "effect": "spotlight", "subs": ["Khi cần dùng, getGateway tra cứu trực\ntiếp trong Map với độ phức tạp O(1).", "Nếu không tìm thấy cổng thì ném ngay\nBadRequestException Unsupported payment provider."]}, {"id": "s12_note", "targets": ["s12_note"], "effect": "spotlight", "subs": ["Nhờ vậy Factory không phải ôm hộ ConfigService,\nHttpService hay Logger của từng cổng."]}], "13": [{"id": "s13_list", "targets": ["s13_list"], "effect": "spotlight", "subs": ["Đây là chỗ thấy rõ nhất sức mạnh của NestJS DI.", "Em gom danh sách các class cổng thanh\ntoán vào một mảng GATEWAY_PROVIDERS."]}, {"id": "s13_token", "targets": ["s13_token"], "effect": "spotlight", "subs": ["Sau đó khai báo Custom Provider\nbằng Symbol token PAYMENT_GATEWAYS.", "NestJS tự khởi tạo từng Gateway\nkèm dependency riêng của nó,", "gom thành mảng rồi đẩy vào Factory."]}, {"id": "s13_rule", "targets": ["s13_rule"], "effect": "spotlight", "subs": ["Không switch/case. Không new\nGateway thủ công trong Factory."]}], "14": [{"id": "s14_before", "targets": ["s14_before"], "effect": "spotlight", "subs": ["Đặt hai bản cạnh nhau: PaymentService\ngiảm từ 148 dòng xuống còn 59 dòng,", "tức giảm hơn 60% và sạch bóng switch/case."]}, {"id": "s14_after_gw", "targets": ["s14_after_gw"], "effect": "spotlight", "subs": ["Ở createPayment, em chỉ tìm đơn, lấy đúng gateway\ntừ Factory và ủy quyền tạo link thanh toán."]}, {"id": "s14_after_wh", "targets": ["s14_after_wh"], "effect": "spotlight", "subs": ["Hàm handleWebhook giờ đọc như một đoạn nghiệp\nvụ thuần: lấy gateway chuẩn hóa payload,", "thất bại thì dừng, không thấy đơn thì báo NotFound."]}, {"id": "s14_idem", "targets": ["s14_idem"], "effect": "spotlight", "subs": ["Nếu đơn đã PAID thì bỏ qua để\nđảm bảo idempotency khi retry.", "Lưu ý lên production cần atomic DB update hoặc unique\nconstraint trên transactionId để chống race condition."]}, {"id": "s14_pay", "targets": ["s14_pay"], "effect": "spotlight", "subs": ["Cuối cùng, số tiền lệch thì báo Amount mismatch,\nkhớp hết mới đánh dấu đã thanh toán."]}], "15": [{"id": "s15_steps", "targets": ["s15_steps"], "effect": "spotlight", "subs": ["Giờ kiểm chứng trực tiếp trên nhánh 02-after.", "Giả sử PM vừa giao thêm ZaloPay, em làm đúng\n3 bước: thêm ZALOPAY vào enum PaymentProvider,", "copy file zalopay.gateway.ts vào thư mục gateways,", "rồi đăng ký ZaloPayGateway trong payment.module.ts."]}, {"id": "s15_diff", "targets": ["s15_diff"], "effect": "spotlight", "subs": ["Chạy lệnh git add -N . && git diff\n--stat để Git hiện cả file mới.", "Chỉ đúng 3 file thay đổi: thêm 1 dòng enum, một\nfile gateway mới 42 dòng, và 2 dòng trong module."]}, {"id": "s15_zero", "targets": ["s15_zero"], "effect": "spotlight", "subs": ["Còn PaymentService và PaymentGatewayFactory\ngiữ nguyên 0 dòng thay đổi."]}, {"id": "s15_ocp", "targets": ["s15_ocp"], "effect": "spotlight", "subs": ["Việc sửa enum và module chỉ nằm ở\nComposition Root, nơi khai báo cấu hình.", "Nghiệp vụ lõi và tầng điều phối\nhoàn toàn đóng với sửa đổi,", "đúng tinh thần Open/Closed thực tế."]}], "16": [{"id": "s16_fake", "targets": ["s16_fake"], "effect": "spotlight", "subs": ["Tiếp theo là kiểm chứng bằng unit\ntest. Nhờ đảo chiều phụ thuộc,", "em chỉ cần tạo một fakeGateway giả lập\nwebhook lệch tiền 50.000đ cho đơn 100.000đ."]}, {"id": "s16_wire", "targets": ["s16_wire"], "effect": "spotlight", "subs": ["Truyền thẳng fakeGateway vào\nPaymentGatewayFactory rồi khởi tạo PaymentService."]}, {"id": "s16_assert", "targets": ["s16_assert"], "effect": "spotlight", "subs": ["Và khẳng định hàm handleWebhook ném đúng\nBadRequestException Amount mismatch."]}, {"id": "s16_note", "targets": ["s16_note"], "effect": "spotlight", "subs": ["Không cần file .env, không gọi\nmạng, không mock Stripe SDK.", "Mỗi test case chỉ tốn vài mili-giây, <5ms/test."]}], "17": [{"id": "s17_types", "targets": ["s17_types"], "effect": "spotlight", "subs": ["Một lưu ý nhanh khi đọc Head First\nDesign Patterns hay Refactoring.guru:", "đa số ví dụ kinh điển viết cho Java.", "Sang TypeScript và NestJS, ta dùng 1\ninterface nhẹ thay cho cây abstract class dài,", "và dùng DI Container kèm Symbol Token\nthay vì tự gọi new trong Factory."]}, {"id": "s17_small", "targets": ["s17_small"], "effect": "spotlight", "subs": ["Nếu bài toán nhỏ, chỉ vài dòng format ngày hay\ntính giảm giá, đừng đẻ 3 class cộng Factory.", "Một object Record từ khóa sang hàm\nđã là Strategy Pattern rất gọn."]}, {"id": "s17_adapter", "targets": ["s17_adapter"], "effect": "spotlight", "subs": ["Và với Adapter, có thể gộp gọn vào cùng một\nclass Gateway thay vì tách 2 tầng class bọc nhau."]}], "18": [{"id": "s18_cost", "targets": ["s18_cost"], "effect": "spotlight", "subs": ["Trước khi kết thúc, em xin nói thật về\nmặt trái vì kiến trúc nào cũng có giá.", "Thư mục payment tăng gần gấp 3× số file code,\ntừ 3 lên 8 file, chưa kể 3 file test;", "riêng 1 file PaymentService tách thành 6 file logic.", "Người mới bấm Cmd+Click sẽ nhảy tới\ninterface thay vì code chạy thật."]}, {"id": "s18_rule", "targets": ["s18_rule"], "effect": "spotlight", "subs": ["Nên quy tắc thực dụng là Rule of Three:\nlần 1 viết thẳng, lần 2 tạm chấp nhận,", "từ 3 biến thể thực sự trở lên mới tách.", "Nếu sản phẩm chỉ dùng 1 cổng cố định,\ncứ viết đơn giản nhất có thể."]}, {"id": "s18_quote", "targets": ["s18_quote"], "effect": "spotlight", "subs": ["Code dễ đọc và dễ xóa luôn đáng giá\nhơn code nhồi nhiều Design Pattern."]}], "19": [{"id": "s19_title", "targets": ["s19_title"], "effect": "spotlight", "subs": ["Trước khi kết thúc, em xin chốt lại 3 điều mang về.", "Một: đau thật mới tách theo Rule of Three.", "Hai: dùng vừa đủ Strategy, Adapter và NestJS DI.", "Ba: tách nghiệp vụ khỏi SDK để test\ntiền nhanh, độc lập và an toàn.", "Cảm ơn mọi người đã lắng nghe\ncùng em và Khang hôm nay."]}, {"id": "s19_qa", "targets": ["s19_qa"], "effect": "spotlight", "subs": ["Nếu muốn thảo luận thêm, đây là 2 câu hỏi gợi mở:", "khi có 2 cổng nhưng khác hẳn nghiệp vụ\nhoàn tiền thì có nên tách sớm không?", "Và bước verify chữ ký webhook nên đặt\ntrong Guard hay ngay đầu hàm parseWebhook?"]}, {"id": "s19_meta", "targets": ["s19_meta"], "effect": "spotlight", "subs": ["Toàn bộ source code 2 nhánh 01-before,\n02-after và bộ slide đều có sẵn trong repo.", "Hẹn gặp lại mọi người ở buổi chia sẻ tiếp theo."]}]};
     let current = 0;
     let cueIdx = -1; // -1 = full slide crisp (no dim, no subtitle)
+    let subIdx = 0;
     let highlightEnabled = true;
     let ccEnabled = true;
     let startTs = Date.now();
@@ -1240,12 +1241,13 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
     function applySubtitle(cue) {
       const bar = document.getElementById('subtitleBar');
       const notesOpen = document.getElementById('notesDrawer').classList.contains('open');
-      if (!ccEnabled || !cue || !cue.sub || notesOpen) {
+      const text = (cue && cue.subs && cue.subs[subIdx]) ? cue.subs[subIdx] : '';
+      if (!ccEnabled || !text || notesOpen) {
         bar.classList.remove('show');
         document.body.classList.remove('cc-visible');
         return;
       }
-      bar.textContent = cue.sub;
+      bar.textContent = text;
       bar.classList.add('show');
       document.body.classList.add('cc-visible');
     }
@@ -1262,7 +1264,11 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
       }
       const s = slides[current];
       const cue = list[cueIdx];
-      pill.textContent = `${cue.id} (${cueIdx + 1}/${list.length})`;
+      const totalSubs = (cue.subs && cue.subs.length) ? cue.subs.length : 1;
+      if (subIdx >= totalSubs) subIdx = totalSubs - 1;
+      if (subIdx < 0) subIdx = 0;
+      const subTag = (ccEnabled && totalSubs > 1) ? ` · ${subIdx + 1}/${totalSubs}` : '';
+      pill.textContent = `${cue.id} (${cueIdx + 1}/${list.length})${subTag}`;
       pill.classList.add('show');
       applySubtitle(cue);
       if (!highlightEnabled || cue.effect === 'overview') return;
@@ -1277,22 +1283,28 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
           }
         });
       });
-      pill.textContent = `${cue.id} (${cueIdx + 1}/${list.length})`;
-      pill.classList.add('show');
     }
 
     function readHash() {
       const raw = window.location.hash.replace('#', '');
-      if (!raw) return { slide: 0, cue: -1 };
-      const [sPart, cPart] = raw.split(':');
+      if (!raw) return { slide: 0, cue: -1, sub: 0 };
+      const [sPart, cPart, subPart] = raw.split(':');
       const n = parseInt(sPart, 10);
       const slide = (!Number.isNaN(n) && n >= 1 && n <= slides.length) ? n - 1 : 0;
       let cue = -1;
+      let sub = 0;
       if (cPart) {
-        const idx = cuesForSlide(slide).findIndex((c) => c.id === cPart);
-        if (idx >= 0) cue = idx;
+        const list = cuesForSlide(slide);
+        const idx = list.findIndex((c) => c.id === cPart);
+        if (idx >= 0) {
+          cue = idx;
+          const sn = parseInt(subPart, 10);
+          if (!Number.isNaN(sn) && sn >= 1 && list[idx].subs && sn <= list[idx].subs.length) {
+            sub = sn - 1;
+          }
+        }
       }
-      return { slide, cue };
+      return { slide, cue, sub };
     }
 
     function sync(updateHash = true) {
@@ -1307,9 +1319,11 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
       applyCue();
       if (updateHash) {
         const list = cuesForSlide(current);
-        const targetHash = (cueIdx >= 0 && list[cueIdx])
-          ? `#${current + 1}:${list[cueIdx].id}`
-          : `#${current + 1}`;
+        let targetHash = `#${current + 1}`;
+        if (cueIdx >= 0 && list[cueIdx]) {
+          const sfx = (ccEnabled && list[cueIdx].subs && list[cueIdx].subs.length > 1) ? `:${subIdx + 1}` : '';
+          targetHash = `#${current + 1}:${list[cueIdx].id}${sfx}`;
+        }
         if (window.location.hash !== targetHash) history.replaceState(null, '', targetHash);
       }
       renderGrid();
@@ -1317,27 +1331,48 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
 
     function nextStep() {
       const list = cuesForSlide(current);
+      if (ccEnabled && cueIdx >= 0 && list[cueIdx] && subIdx < list[cueIdx].subs.length - 1) {
+        subIdx++;
+        sync();
+        return;
+      }
       if ((highlightEnabled || ccEnabled) && cueIdx < list.length - 1) {
         cueIdx++;
+        subIdx = 0;
         sync();
         return;
       }
       if (current < slides.length - 1) {
         current++;
         cueIdx = -1;
+        subIdx = 0;
         sync();
       }
     }
 
     function prevStep() {
-      if ((highlightEnabled || ccEnabled) && cueIdx >= 0) {
+      const list = cuesForSlide(current);
+      if (ccEnabled && cueIdx >= 0 && subIdx > 0) {
+        subIdx--;
+        sync();
+        return;
+      }
+      if ((highlightEnabled || ccEnabled) && cueIdx > 0) {
         cueIdx--;
+        subIdx = (ccEnabled && list[cueIdx] && list[cueIdx].subs) ? list[cueIdx].subs.length - 1 : 0;
+        sync();
+        return;
+      }
+      if ((highlightEnabled || ccEnabled) && cueIdx === 0) {
+        cueIdx = -1;
+        subIdx = 0;
         sync();
         return;
       }
       if (current > 0) {
         current--;
         cueIdx = -1;
+        subIdx = 0;
         sync();
       }
     }
@@ -1345,6 +1380,7 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
     function jumpTo(idx) {
       current = idx;
       cueIdx = -1;
+      subIdx = 0;
       sync();
       document.getElementById('overviewModal').classList.remove('open');
     }
@@ -1363,9 +1399,14 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
       }
       if (!cueId) {
         cueIdx = -1;
+        subIdx = 0;
       } else {
-        const found = cuesForSlide(idx).findIndex((c) => c.id === cueId);
+        const list = cuesForSlide(idx);
+        const found = list.findIndex((c) => c.id === cueId);
         cueIdx = found >= 0 ? found : -1;
+        subIdx = (cueIdx >= 0 && typeof opts.subIdx === 'number')
+          ? Math.max(0, Math.min(list[cueIdx].subs.length - 1, opts.subIdx))
+          : 0;
       }
       sync();
     };
@@ -1459,6 +1500,7 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
       const h = readHash();
       current = h.slide;
       cueIdx = h.cue;
+      subIdx = h.sub;
       sync(false);
     });
     setInterval(() => {
@@ -1469,6 +1511,7 @@ Giờ là phần Q&amp;A — mọi người cứ đặt câu hỏi thoải mái 
     const init = readHash();
     current = init.slide;
     cueIdx = init.cue;
+    subIdx = init.sub;
     sync(false);
   </script>
 </body>
